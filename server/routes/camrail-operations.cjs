@@ -93,13 +93,16 @@ async function syncCamrailClientOrder(op, actor) {
 
   const designation = [op.typeProduit, op.destinataire].filter(Boolean).join(' · ') || 'Camrail';
   const notes = `${CAMRAIL_MARKER}${op.id}`;
+  const statut = op.dateLivraison ? 'livree'
+    : op.dateChargement ? 'en_preparation'
+    : 'confirmee';
   const fields = {
     clientId,
     clientNom: op.destinataire || null,
     designation,
     quantite: op.quantite != null ? num(op.quantite) : undefined,
     unite: 'sacs',
-    statut: 'confirmee',
+    statut,
     dateCommande: op.date,
     notes,
   };

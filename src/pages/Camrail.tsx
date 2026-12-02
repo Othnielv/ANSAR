@@ -642,6 +642,7 @@ export default function Camrail() {
               dateChargement: w.dateDepart?.split('T')[0] || undefined,
               numeroWagon: w.wagon,
               transporteur: w.transporteur || undefined,
+              tripId: w.tripId || undefined,
               commentaires: `Dispatch wagon ${w.wagon} → ${line.destinataire.trim()}`,
               utilisateur: user?.login || 'system',
             });
