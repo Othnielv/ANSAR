@@ -92,7 +92,11 @@ async function syncCamrailClientOrder(op, actor) {
   }
 
   const designation = [op.typeProduit, op.destinataire].filter(Boolean).join(' · ') || 'Camrail';
-  const notes = `${CAMRAIL_MARKER}${op.id}`;
+  const notesParts = [CAMRAIL_MARKER + op.id];
+  if (op.referenceAtc) notesParts.push(`ATC: ${op.referenceAtc}`);
+  if (op.numeroWagon) notesParts.push(`Wagon: ${op.numeroWagon}`);
+  if (op.transporteur) notesParts.push(`Transporteur: ${op.transporteur}`);
+  const notes = notesParts.join(' · ');
   const statut = op.dateLivraison ? 'livree'
     : op.dateChargement ? 'en_preparation'
     : 'confirmee';
@@ -100,6 +104,8 @@ async function syncCamrailClientOrder(op, actor) {
     clientId,
     clientNom: op.destinataire || null,
     designation,
+    reference: op.referenceAtc || undefined,
+    destination: op.numeroWagon ? `Wagon ${op.numeroWagon}` : undefined,
     quantite: op.quantite != null ? num(op.quantite) : undefined,
     unite: 'sacs',
     statut,

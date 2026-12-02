@@ -976,6 +976,16 @@ export function ClientOperationsPanels({
                         : ''}
                     </Link>
                   )}
+                  {!linkedLoading && o.notes?.startsWith('@@camrail:') && (
+                    <Link
+                      to="/camrail"
+                      className="inline-flex items-center gap-1 text-xs text-blue-700 dark:text-blue-400 hover:underline mt-0.5"
+                    >
+                      Camrail
+                      {o.reference ? ` · ATC: ${o.reference}` : ''}
+                      {o.destination ? ` · ${o.destination}` : ''}
+                    </Link>
+                  )}
                   {invoiceForOrder(o) && (
                     <Link
                       to={`/factures?highlight=${invoiceForOrder(o)!.id}`}
