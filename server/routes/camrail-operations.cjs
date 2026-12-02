@@ -5,6 +5,17 @@ const { HttpError, dateOnly, num, audit, rowToJson, randomUUID, query } = requir
 const TABLE = 'camrail_operations';
 const MODULE = 'camrail-operations';
 
+let schemaReady = false;
+async function ensureSchema() {
+  if (schemaReady) return;
+  await query(`
+    ALTER TABLE ${TABLE}
+      ADD COLUMN IF NOT EXISTS "clientId" UUID,
+      ADD COLUMN IF NOT EXISTS "clientOrderId" UUID
+  `);
+  schemaReady = true;
+}
+
 function normalizeImmat(v) {
   if (v == null) return null;
   const s = String(v).replace(/\s+/g, '').toUpperCase().trim();
@@ -65,7 +76,47 @@ function validatePayload(body, partial) {
   }
 }
 
+const CAMRAIL_MARKER = '@@camrail:';
+
+async function syncCamrailClientOrder(op, actor) {
+  const clientOps = require('./client-ops.cjs');
+  const clientId = op.clientId || null;
+  const prevOrderId = op.clientOrderId || null;
+
+  if (!clientId) {
+    if (prevOrderId) {
+      try { await clientOps.deleteOrder(prevOrderId, actor); } catch (_) { /* order may already be gone */ }
+      await query(`UPDATE ${TABLE} SET "clientOrderId" = NULL WHERE id = $1`, [op.id]);
+    }
+    return;
+  }
+
+  const designation = [op.typeProduit, op.destinataire].filter(Boolean).join(' · ') || 'Camrail';
+  const notes = `${CAMRAIL_MARKER}${op.id}`;
+  const fields = {
+    clientId,
+    clientNom: op.destinataire || null,
+    designation,
+    quantite: op.quantite != null ? num(op.quantite) : undefined,
+    unite: 'sacs',
+    statut: 'confirmee',
+    dateCommande: op.date,
+    notes,
+  };
+
+  if (prevOrderId) {
+    try {
+      await clientOps.updateOrder(prevOrderId, fields, actor);
+      return;
+    } catch (_) { /* order deleted externally, recreate */ }
+  }
+
+  const order = await clientOps.createOrder(fields, actor);
+  await query(`UPDATE ${TABLE} SET "clientOrderId" = $2 WHERE id = $1`, [op.id, order.id]);
+}
+
 async function listOperations() {
+  await ensureSchema();
   const { rows } = await query(
     `SELECT * FROM ${TABLE} ORDER BY date DESC, created_at DESC, id DESC`,
   );
@@ -73,11 +124,13 @@ async function listOperations() {
 }
 
 async function getOperation(id) {
+  await ensureSchema();
   const { rows } = await query(`SELECT * FROM ${TABLE} WHERE id = $1`, [id]);
   return mapRow(rows[0]);
 }
 
 async function createOperation(body, actor) {
+  await ensureSchema();
   validatePayload(body, false);
   const id = randomUUID();
   const q = num(body.quantite);
@@ -86,8 +139,9 @@ async function createOperation(body, actor) {
     `INSERT INTO ${TABLE}
       (id, date, "camionNom", "camionImmatriculation", quantite, "typeProduit",
        "referenceAtc", "atComplement", destinataire, "dateChargement",
-       "dateLivraison", "numeroWagon", commentaires, transporteur, notes, utilisateur, "tripId")
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+       "dateLivraison", "numeroWagon", commentaires, transporteur, notes, utilisateur, "tripId",
+       "clientId")
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
     [
       id,
       dateOnly(body.date),
@@ -106,15 +160,22 @@ async function createOperation(body, actor) {
       body.notes?.trim() || null,
       body.utilisateur?.trim() || actor?.login || 'Système',
       body.tripId?.trim() || null,
+      body.clientId || null,
     ],
   );
 
   const row = await getOperation(id);
   await audit(MODULE, 'CREATE', id, 'Opération Camrail', null, row, actor);
-  return row;
+
+  try { await syncCamrailClientOrder(row, actor); } catch (err) {
+    console.error('[camrail] sync client order failed:', err.message);
+  }
+
+  return await getOperation(id);
 }
 
 async function updateOperation(id, body, actor) {
+  await ensureSchema();
   const prev = await getOperation(id);
   if (!prev) throw HttpError(404, 'Opération introuvable.');
   validatePayload(body, true);
@@ -135,7 +196,8 @@ async function updateOperation(id, body, actor) {
       commentaires = COALESCE($13, commentaires),
       transporteur = COALESCE($14, transporteur),
       notes = COALESCE($15, notes),
-      "tripId" = COALESCE($16, "tripId")
+      "tripId" = COALESCE($16, "tripId"),
+      "clientId" = $17
      WHERE id = $1`,
     [
       id,
@@ -156,17 +218,30 @@ async function updateOperation(id, body, actor) {
       body.transporteur !== undefined ? body.transporteur?.trim() || null : null,
       body.notes !== undefined ? body.notes?.trim() || null : null,
       body.tripId !== undefined ? body.tripId?.trim() || null : null,
+      body.clientId !== undefined ? body.clientId || null : prev.clientId || null,
     ],
   );
 
   const row = await getOperation(id);
   await audit(MODULE, 'UPDATE', id, 'Opération Camrail', prev, row, actor);
-  return row;
+
+  try { await syncCamrailClientOrder(row, actor); } catch (err) {
+    console.error('[camrail] sync client order failed:', err.message);
+  }
+
+  return await getOperation(id);
 }
 
 async function deleteOperation(id, actor) {
+  await ensureSchema();
   const prev = await getOperation(id);
   if (!prev) throw HttpError(404, 'Opération introuvable.');
+
+  if (prev.clientOrderId) {
+    const clientOps = require('./client-ops.cjs');
+    try { await clientOps.deleteOrder(prev.clientOrderId, actor); } catch (_) { /* ok */ }
+  }
+
   await query(`DELETE FROM ${TABLE} WHERE id = $1`, [id]);
   await audit(MODULE, 'DELETE', id, 'Opération Camrail', prev, null, actor);
 }

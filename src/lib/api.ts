@@ -488,6 +488,7 @@ export interface CamrailOperationPayload {
   referenceAtc?: string;
   atComplement?: number | null;
   destinataire?: string;
+  clientId?: string | null;
   dateChargement?: string | null;
   dateLivraison?: string | null;
   numeroWagon?: string;

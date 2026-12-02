@@ -176,7 +176,7 @@ type WagonDisponible = {
   destinataire: string;
 };
 
-type DispatchLine = { destinataire: string; quantite: number | undefined };
+type DispatchLine = { destinataire: string; clientId?: string; quantite: number | undefined };
 
 type FormState = {
   date: string;
@@ -638,6 +638,7 @@ export default function Camrail() {
               typeProduit: w.typeProduit || undefined,
               referenceAtc: w.atc || undefined,
               destinataire: line.destinataire.trim(),
+              clientId: line.clientId || clients.find((c) => c.nom === line.destinataire.trim())?.id || null,
               dateChargement: w.dateDepart?.split('T')[0] || undefined,
               numeroWagon: w.wagon,
               transporteur: w.transporteur || undefined,
@@ -662,6 +663,7 @@ export default function Camrail() {
               typeProduit: op.typeProduit || undefined,
               referenceAtc: op.referenceAtc || undefined,
               destinataire: line.destinataire.trim(),
+              clientId: line.clientId || clients.find((c) => c.nom === line.destinataire.trim())?.id || null,
               dateChargement: op.dateChargement || undefined,
               dateLivraison: op.dateLivraison || undefined,
               numeroWagon: op.numeroWagon || undefined,
@@ -739,6 +741,7 @@ export default function Camrail() {
           ? null
           : Number(form.atComplement),
       destinataire: form.destinataire.trim() || undefined,
+      clientId: destinataireClient?.id || null,
       dateChargement: form.dateChargement.trim() || null,
       dateLivraison: form.dateLivraison.trim() || null,
       numeroWagon: form.numeroWagon.trim() || undefined,
@@ -1465,12 +1468,12 @@ export default function Camrail() {
                       {idx === 0 && <Label className="text-xs text-muted-foreground">Client / Destinataire</Label>}
                       <ThirdPartyPicker
                         options={clients}
-                        value={clients.find((c) => c.nom === line.destinataire)?.id ?? ''}
+                        value={line.clientId || (clients.find((c) => c.nom === line.destinataire)?.id ?? '')}
                         onValueChange={(id) => {
                           const tp = clients.find((c) => c.id === id);
                           setDispatchLines((prev) =>
                             prev.map((l, i) =>
-                              i === idx ? { ...l, destinataire: tp?.nom ?? '' } : l,
+                              i === idx ? { ...l, destinataire: tp?.nom ?? '', clientId: tp?.id } : l,
                             ),
                           );
                         }}
