@@ -596,6 +596,21 @@ export default function Trips() {
           formData.destinationLng,
         );
 
+        // Détecter les lignes commencées mais pas complétées avant de les ignorer.
+        for (let i = 0; i < formData.clientParticipants.length; i += 1) {
+          const p = formData.clientParticipants[i];
+          const libelleOk = Boolean(p.libelle?.trim());
+          const tierOk = Boolean(p.tierId?.trim());
+          const qtyOk = p.quantite != null && p.quantite > 0;
+          const hasSomething = libelleOk || tierOk || qtyOk;
+          const complete = libelleOk && tierOk && qtyOk;
+          if (hasSomething && !complete) {
+            toast.error(
+              `Ligne client n°${i + 1} incomplète : choisissez un client ET une quantité (ou supprimez la ligne).`,
+            );
+            return;
+          }
+        }
         const participantsLint = formData.clientParticipants.filter((p) => p.libelle.trim());
         const selectedBon = formData.supplierLoadingId
           ? supplierLoadings.find((l) => l.id === formData.supplierLoadingId)
