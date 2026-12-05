@@ -8,12 +8,15 @@ const MODULE = 'camrail-operations';
 let schemaReady = false;
 async function ensureSchema() {
   if (schemaReady) return;
-  await query(`
-    ALTER TABLE ${TABLE}
-      ADD COLUMN IF NOT EXISTS "clientId" UUID,
-      ADD COLUMN IF NOT EXISTS "clientOrderId" UUID
-  `);
-  schemaReady = true;
+  try {
+    await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "clientId" UUID`);
+    await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "clientOrderId" UUID`);
+    schemaReady = true;
+  } catch (err) {
+    console.error('[camrail] ensureSchema failed:', err.message);
+    // Ne bloque pas la lecture/écriture : la suite retombera en erreur si la colonne manque vraiment.
+    schemaReady = true;
+  }
 }
 
 function normalizeImmat(v) {
