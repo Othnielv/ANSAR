@@ -2163,6 +2163,36 @@ export default function Trips() {
 
               {formData.supplierLoadingId ? (
                 <div className="rounded-lg border bg-muted/10 p-4 space-y-3">
+                  {selectedBonForForm?.quantite != null && selectedBonForForm.quantite > 0 && (
+                    <div
+                      className={`rounded-md border px-3 py-2 text-sm flex items-center justify-between ${
+                        bonQtyRemaining != null && bonQtyRemaining <= 1e-9
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200'
+                          : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200'
+                      }`}
+                    >
+                      <span>
+                        <span className="font-semibold">
+                          {formData.clientParticipants.filter((p) => p.libelle.trim() && p.tierId).length}
+                        </span>{' '}
+                        client
+                        {formData.clientParticipants.filter((p) => p.libelle.trim() && p.tierId).length > 1
+                          ? 's'
+                          : ''}{' '}
+                        · total réparti :{' '}
+                        <span className="font-semibold">
+                          {sumParticipantsQuantite(formData.clientParticipants).toLocaleString('fr-FR')}
+                        </span>{' '}
+                        / {selectedBonForForm.quantite.toLocaleString('fr-FR')}{' '}
+                        {selectedBonForForm.unite || ''}
+                      </span>
+                      <span className="text-xs">
+                        {bonQtyRemaining != null && bonQtyRemaining <= 1e-9
+                          ? '✓ Bon entièrement réparti'
+                          : `Reste ${bonQtyRemaining}`}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-medium">Redistribution du bon</p>
@@ -2275,9 +2305,22 @@ export default function Trips() {
                                     const nom = id
                                       ? tiersClientsFiches.find((c) => c.id === id)?.nom
                                       : undefined;
+                                    // Auto-remplit la quantité avec le restant du bon si pas encore saisie.
+                                    const bonQty = selectedBonForForm?.quantite;
+                                    const used = sumParticipantsQuantite(
+                                      formData.clientParticipants.filter((_, idx) => idx !== index),
+                                    );
+                                    const suggested =
+                                      bonQty != null && bonQty > 0
+                                        ? Math.max(0, bonQty - used)
+                                        : undefined;
                                     patchParticipant(index, {
                                       tierId: id,
                                       libelle: nom || p.libelle,
+                                      quantite:
+                                        p.quantite != null && p.quantite > 0
+                                          ? p.quantite
+                                          : suggested,
                                     });
                                   }}
                                   placeholder="Choisir un client…"
