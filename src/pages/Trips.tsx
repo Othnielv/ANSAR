@@ -442,26 +442,11 @@ export default function Trips() {
   };
 
   const addClientParticipantRow = () => {
-    const bon = formData.supplierLoadingId
-      ? supplierLoadings.find((l) => l.id === formData.supplierLoadingId)
-      : undefined;
-    const used = sumParticipantsQuantite(formData.clientParticipants);
-    const remaining =
-      bon?.quantite != null && bon.quantite > 0
-        ? Math.max(0, bon.quantite - used)
-        : undefined;
-    if (bon?.quantite != null && bon.quantite > 0 && remaining != null && remaining <= 1e-9) {
-      toast.error('Le bon est déjà entièrement redistribué.');
-      return;
-    }
+    // On ne pré-remplit plus la quantité : chaque client est saisi manuellement
+    // pour éviter qu'un seul participant absorbe tout le bon.
     setFormData((prev) => ({
       ...prev,
-      clientParticipants: [
-        ...prev.clientParticipants,
-        newTripClientParticipant({
-          quantite: remaining != null && remaining > 0 ? remaining : undefined,
-        }),
-      ],
+      clientParticipants: [...prev.clientParticipants, newTripClientParticipant()],
     }));
   };
 
@@ -2165,16 +2150,42 @@ export default function Trips() {
                           : ''}
                       </p>
                     </div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={addClientParticipantRow}
-                      disabled={bonQtyRemaining != null && bonQtyRemaining <= 1e-9}
-                    >
-                      <Plus className="h-4 w-4 mr-1 shrink-0" />
-                      Ajouter un client
-                    </Button>
+                    <div className="flex gap-2">
+                      {selectedBonForForm?.quantite != null &&
+                        selectedBonForForm.quantite > 0 &&
+                        formData.clientParticipants.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const n = formData.clientParticipants.length;
+                              const total = selectedBonForForm.quantite!;
+                              const base = Math.floor(total / n);
+                              const reste = total - base * n;
+                              setFormData((prev) => ({
+                                ...prev,
+                                clientParticipants: prev.clientParticipants.map((p, i) => ({
+                                  ...p,
+                                  quantite: base + (i < reste ? 1 : 0),
+                                })),
+                              }));
+                            }}
+                            title="Répartir équitablement la quantité du bon"
+                          >
+                            Répartir équitablement
+                          </Button>
+                        )}
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={addClientParticipantRow}
+                      >
+                        <Plus className="h-4 w-4 mr-1 shrink-0" />
+                        Ajouter un client
+                      </Button>
+                    </div>
                   </div>
 
                   {formData.clientParticipants.length === 0 ? (
