@@ -70,6 +70,15 @@ import {
   refreshCamrailOperationsFromApi,
 } from '@/lib/camrail-operations';
 
+/** Nettoie une chaîne date : rejette les valeurs pourries stockées ("undefined", "null", mal formées). */
+function sanitizeDateStr(v: string | undefined | null): string | undefined {
+  if (v == null) return undefined;
+  const s = String(v).split('T')[0].trim();
+  if (!s || s === 'undefined' || s === 'null' || s === 'NaN') return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return undefined;
+  return s;
+}
+
 /** Affichage itinéraire quand la destination résumé est vide. */
 function itineraireResume(origine: string, destination: string | undefined): string {
   const o = (origine ?? '').trim() || '—';
@@ -974,7 +983,7 @@ export default function Trips() {
         : undefined;
     setCamrailTrip(trip);
     setCamrailQte(remaining);
-    setCamrailDestinataire(trip.destinataire || trip.client || '');
+    setCamrailDestinataire('CAMRAIL');
     setCamrailWagon(trip.numeroWagon || '');
     setCamrailTransporteur(trip.transporteur || '');
     setCamrailDialogOpen(true);
@@ -1014,7 +1023,7 @@ export default function Trips() {
           typeProduit: camrailTrip.marchandise || undefined,
           referenceAtc: camrailTrip.referenceAtc || undefined,
           destinataire: camrailDestinataire.trim(),
-          dateChargement: camrailTrip.dateDepart?.split('T')[0] || undefined,
+          dateChargement: sanitizeDateStr(camrailTrip.dateDepart),
           numeroWagon: camrailWagon.trim() || camrailTrip.numeroWagon || undefined,
           transporteur: camrailTransporteur.trim() || camrailTrip.transporteur || undefined,
           commentaires: `Attribution Camrail depuis trajet ${itineraireResume(camrailTrip.origine, camrailTrip.destination)}`,
@@ -3146,13 +3155,18 @@ export default function Trips() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="camrail-destinataire">Destinataire *</Label>
+                  <Label htmlFor="camrail-destinataire">Destinataire</Label>
                   <Input
                     id="camrail-destinataire"
                     value={camrailDestinataire}
-                    onChange={(e) => setCamrailDestinataire(e.target.value)}
-                    placeholder="Client / destinataire"
+                    readOnly
+                    disabled
+                    className="bg-muted cursor-not-allowed"
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    Fixe : il s'agit de l'envoi au registre Camrail. Le vrai destinataire
+                    final sera renseigné au dispatch dans la page Camrail.
+                  </p>
                 </div>
 
                 <div className="space-y-2">

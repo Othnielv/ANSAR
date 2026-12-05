@@ -11,7 +11,11 @@ function HttpError(status, message) {
 
 function dateOnly(v) {
   if (v == null || v === '') return null;
-  return String(v).split('T')[0];
+  const s = String(v).split('T')[0].trim();
+  if (!s || s === 'undefined' || s === 'null' || s === 'NaN') return null;
+  // Format attendu : YYYY-MM-DD
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  return s;
 }
 
 function num(v, fallback = 0) {
