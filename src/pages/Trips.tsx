@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -327,6 +328,7 @@ export default function Trips() {
     retourBordereaux: '',
     numeroWagon: '',
     transporteur: '',
+    modeCamrail: false,
     statut: 'planifie' as TripStatus,
     stops: [] as TripStop[],
     clientParticipants: [] as TripClientParticipant[],
@@ -418,6 +420,7 @@ export default function Trips() {
       retourBordereaux: '',
       numeroWagon: '',
       transporteur: '',
+      modeCamrail: false,
       statut: 'planifie' as TripStatus,
       stops: [],
       clientParticipants: [],
@@ -492,6 +495,7 @@ export default function Trips() {
       retourBordereaux: trip.retourBordereaux ?? '',
       numeroWagon: trip.numeroWagon ?? '',
       transporteur: trip.transporteur ?? '',
+      modeCamrail: Boolean(trip.numeroWagon?.trim()),
       statut: trip.statut,
       stops: initialStopsDraftFromTrip(trip),
       clientParticipants: trip.clientParticipants?.length
@@ -540,6 +544,7 @@ export default function Trips() {
       retourBordereaux: trip.retourBordereaux ?? '',
       numeroWagon: trip.numeroWagon ?? '',
       transporteur: trip.transporteur ?? '',
+      modeCamrail: Boolean(trip.numeroWagon?.trim()),
       statut: 'planifie',
       stops: draftStops,
       clientParticipants: dupParts,
@@ -672,6 +677,13 @@ export default function Trips() {
         const payeurPayload =
           participantsLint.length > 0 ? participantsLint[0].id : undefined;
         const qtySum = sumParticipantsQuantite(participantsLint);
+        // Mission wagon : la quantité saisie est le stock à dispatcher, elle ne vient pas des participants.
+        const quantiteChargeePayload =
+          formData.quantiteChargee != null && formData.quantiteChargee > 0
+            ? formData.quantiteChargee
+            : qtySum > 0
+              ? qtySum
+              : undefined;
         const firstLieu = participantsLint.find((p) => p.lieuLivraison?.trim())?.lieuLivraison;
         const clientLabel =
           participantsLint[0]?.libelle.trim() || formData.client || undefined;
@@ -711,7 +723,7 @@ export default function Trips() {
             description: formData.description || undefined,
             referenceAtc,
             destinataire: firstLieu?.trim() || formData.destinataire?.trim() || undefined,
-            quantiteChargee: qtySum > 0 ? qtySum : undefined,
+            quantiteChargee: quantiteChargeePayload,
             retourBordereaux: formData.retourBordereaux?.trim() || undefined,
             numeroWagon: formData.numeroWagon?.trim() || undefined,
             transporteur: formData.transporteur?.trim() || undefined,
@@ -726,16 +738,19 @@ export default function Trips() {
                 ...(camionId ? { camionId } : {}),
                 statut: 'affecte',
               });
-              await syncTripBonToClientAccounts({
-                bon: selectedBon,
-                participants: participantsLint,
-                dateCommande: formData.dateDepart,
-                writers: {
-                  createClientOrder,
-                  updateClientOrder,
-                  setSupplierLoadingAssignments,
-                },
-              });
+              // Mission wagon : les comptes clients sont impactés au dispatch Camrail, pas ici.
+              if (!formData.modeCamrail) {
+                await syncTripBonToClientAccounts({
+                  bon: selectedBon,
+                  participants: participantsLint,
+                  dateCommande: formData.dateDepart,
+                  writers: {
+                    createClientOrder,
+                    updateClientOrder,
+                    setSupplierLoadingAssignments,
+                  },
+                });
+              }
             } catch (linkErr) {
               console.error('link bon mission / compte client', linkErr);
               toast.error(
@@ -771,7 +786,7 @@ export default function Trips() {
           description: formData.description || undefined,
           referenceAtc,
           destinataire: firstLieu?.trim() || formData.destinataire?.trim() || undefined,
-          quantiteChargee: qtySum > 0 ? qtySum : undefined,
+          quantiteChargee: quantiteChargeePayload,
           retourBordereaux: formData.retourBordereaux?.trim() || undefined,
           numeroWagon: formData.numeroWagon?.trim() || undefined,
           transporteur: formData.transporteur?.trim() || undefined,
@@ -787,16 +802,19 @@ export default function Trips() {
               ...(camionId ? { camionId } : {}),
               statut: 'affecte',
             });
-            await syncTripBonToClientAccounts({
-              bon: selectedBon,
-              participants: participantsLint,
-              dateCommande: formData.dateDepart,
-              writers: {
-                createClientOrder,
-                updateClientOrder,
-                setSupplierLoadingAssignments,
-              },
-            });
+            // Mission wagon : les comptes clients sont impactés au dispatch Camrail, pas ici.
+            if (!formData.modeCamrail) {
+              await syncTripBonToClientAccounts({
+                bon: selectedBon,
+                participants: participantsLint,
+                dateCommande: formData.dateDepart,
+                writers: {
+                  createClientOrder,
+                  updateClientOrder,
+                  setSupplierLoadingAssignments,
+                },
+              });
+            }
           } catch (linkErr) {
             console.error('link bon mission / compte client', linkErr);
             toast.error(
@@ -1281,12 +1299,14 @@ export default function Trips() {
   );
 
   const bonQtyRemaining = useMemo(() => {
+    // Mission wagon : la répartition se fait au dispatch Camrail, le bon n'a pas à être épuisé ici.
+    if (formData.modeCamrail) return null;
     if (selectedBonForForm?.quantite == null || selectedBonForForm.quantite <= 0) return null;
     return Math.max(
       0,
       selectedBonForForm.quantite - sumParticipantsQuantite(formData.clientParticipants),
     );
-  }, [selectedBonForForm, formData.clientParticipants]);
+  }, [selectedBonForForm, formData.clientParticipants, formData.modeCamrail]);
 
   const patchParticipant = (
     index: number,
@@ -2261,51 +2281,91 @@ export default function Trips() {
                 </div>
               </div>
 
-              {formData.clientParticipants.some(
-                (p) => p.libelle.trim().toUpperCase() === 'CAMRAIL',
-              ) && (
-                <div className="rounded-lg border border-sky-200/80 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20 p-3 space-y-3">
-                  <p className="text-xs font-semibold text-sky-700 dark:text-sky-300 uppercase tracking-wide">
-                    Client CAMRAIL · Informations wagon
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor="trip-numero-wagon">N° Wagon *</Label>
-                      <Input
-                        id="trip-numero-wagon"
-                        value={formData.numeroWagon}
-                        onChange={(e) => setFormData({ ...formData, numeroWagon: e.target.value })}
-                        placeholder="Ex: W-12345"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="trip-transporteur">Transporteur *</Label>
-                      <Select
-                        value={formData.transporteur}
-                        onValueChange={(v) => setFormData({ ...formData, transporteur: v })}
-                      >
-                        <SelectTrigger id="trip-transporteur">
-                          <SelectValue placeholder="Choisir un transporteur" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {thirdParties
-                            .filter((tp) => tp.type === 'transporteur' && tp.nom.trim())
-                            .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
-                            .map((tp) => (
-                              <SelectItem key={tp.id} value={tp.nom}>
-                                {tp.nom}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+              <div className="rounded-lg border border-sky-200/80 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20 p-3 space-y-3">
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="trip-mode-camrail"
+                    checked={formData.modeCamrail}
+                    onCheckedChange={(checked) =>
+                      setFormData((prev) => ({ ...prev, modeCamrail: checked === true }))
+                    }
+                    className="mt-0.5"
+                  />
+                  <div className="space-y-0.5">
+                    <Label
+                      htmlFor="trip-mode-camrail"
+                      className="text-sm font-semibold text-sky-800 dark:text-sky-200 cursor-pointer"
+                    >
+                      Mission Camrail / wagon
+                    </Label>
+                    <p className="text-[11px] text-muted-foreground">
+                      La marchandise part vers un wagon et sera répartie entre les clients depuis
+                      l'écran Camrail. Aucune commande client n'est créée ici.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Le wagon sera disponible pour dispatch dans l'ecran Camrail.
-                  </p>
                 </div>
-              )}
+
+                {formData.modeCamrail && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="trip-numero-wagon">N° Wagon *</Label>
+                        <Input
+                          id="trip-numero-wagon"
+                          value={formData.numeroWagon}
+                          onChange={(e) =>
+                            setFormData({ ...formData, numeroWagon: e.target.value })
+                          }
+                          placeholder="Ex: W-12345"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="trip-transporteur">Transporteur *</Label>
+                        <Select
+                          value={formData.transporteur}
+                          onValueChange={(v) => setFormData({ ...formData, transporteur: v })}
+                        >
+                          <SelectTrigger id="trip-transporteur">
+                            <SelectValue placeholder="Choisir un transporteur" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {thirdParties
+                              .filter((tp) => tp.type === 'transporteur' && tp.nom.trim())
+                              .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+                              .map((tp) => (
+                                <SelectItem key={tp.id} value={tp.nom}>
+                                  {tp.nom}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="trip-quantite-chargee">
+                        Quantité chargée sur le wagon *
+                      </Label>
+                      <NumberInput
+                        id="trip-quantite-chargee"
+                        min={0}
+                        value={formData.quantiteChargee}
+                        onChange={(value) =>
+                          setFormData({
+                            ...formData,
+                            quantiteChargee: value && value > 0 ? value : undefined,
+                          })
+                        }
+                        allowEmpty
+                        placeholder="Ex: 400"
+                      />
+                      <p className="text-[11px] text-muted-foreground mt-1">
+                        C'est le stock disponible au dispatch dans l'écran Camrail.
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
 
               <div>
                 <Label htmlFor="description">Description (optionnel)</Label>
