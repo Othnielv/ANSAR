@@ -179,7 +179,7 @@ async function createOperation(body, actor) {
   const row = await getOperation(id);
   try { await audit(MODULE, 'CREATE', id, 'Opération Camrail', null, row, actor); } catch (_) {}
 
-  if (row && row.clientId) {
+  if (row) {
     try { await syncCamrailClientOrder(row, actor); } catch (err) {
       console.error('[camrail] sync client order failed:', err && err.message);
     }
@@ -239,7 +239,7 @@ async function updateOperation(id, body, actor) {
   const row = await getOperation(id);
   try { await audit(MODULE, 'UPDATE', id, 'Opération Camrail', prev, row, actor); } catch (_) {}
 
-  if (row && row.clientId) {
+  if (row) {
     try { await syncCamrailClientOrder(row, actor); } catch (err) {
       console.error('[camrail] sync client order failed:', err && err.message);
     }
@@ -259,7 +259,7 @@ async function deleteOperation(id, actor) {
   }
 
   await query(`DELETE FROM ${TABLE} WHERE id = $1`, [id]);
-  await audit(MODULE, 'DELETE', id, 'Opération Camrail', prev, null, actor);
+  try { await audit(MODULE, 'DELETE', id, 'Opération Camrail', prev, null, actor); } catch (_) {}
 }
 
 module.exports = {

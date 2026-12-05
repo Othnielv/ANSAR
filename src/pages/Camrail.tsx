@@ -220,6 +220,7 @@ export default function Camrail() {
     createThirdParty,
     updateThirdParty,
     deleteThirdParty,
+    refreshClientOrders,
   } = useApp();
   const { user, canManageFleet } = useAuth();
   const { isSubmitting, withGuard } = useSubmitGuard();
@@ -356,15 +357,24 @@ export default function Camrail() {
 
   const wagonsDisponibles = useMemo<WagonDisponible[]>(() => {
     const wagonTrips = trips.filter((t) => t.numeroWagon?.trim());
-    const dispatchedByWagon = new Map<string, number>();
+    // On compte d'abord par tripId (lien fiable), sinon par wagon (vieux dispatches sans tripId).
+    const dispatchedByTrip = new Map<string, number>();
+    const dispatchedByWagonOrphan = new Map<string, number>();
     for (const op of operations) {
-      const w = op.numeroWagon?.trim();
-      if (w) dispatchedByWagon.set(w, (dispatchedByWagon.get(w) || 0) + (op.quantite || 0));
+      const q = op.quantite || 0;
+      if (op.tripId) {
+        dispatchedByTrip.set(op.tripId, (dispatchedByTrip.get(op.tripId) || 0) + q);
+      } else {
+        const w = op.numeroWagon?.trim();
+        if (w) dispatchedByWagonOrphan.set(w, (dispatchedByWagonOrphan.get(w) || 0) + q);
+      }
     }
     return wagonTrips.map((t) => {
       const wagon = t.numeroWagon!.trim();
       const total = t.quantiteChargee || 0;
-      const dispatched = dispatchedByWagon.get(wagon) || 0;
+      const dispatched =
+        (dispatchedByTrip.get(t.id) || 0) +
+        (dispatchedByWagonOrphan.get(wagon) || 0);
       const truck = trucks.find((tr) => tr.id === t.tracteurId || tr.id === t.remorqueuseId);
       return {
         wagon,
@@ -675,6 +685,8 @@ export default function Camrail() {
           }
         }
         await loadAll();
+        // Rafraîchit les commandes client pour que les profils reflètent le dispatch.
+        try { await refreshClientOrders(); } catch (_) {}
         setDispatchDialogOpen(false);
         setDispatchWagon(null);
         setDispatchSourceOp(null);
@@ -761,6 +773,7 @@ export default function Camrail() {
           toast.success('Opération enregistrée.');
         }
         await loadAll();
+        try { await refreshClientOrders(); } catch (_) {}
         setDialogOpen(false);
         resetForm();
       } catch (err) {
@@ -774,6 +787,7 @@ export default function Camrail() {
     try {
       await deleteCamrailOperation(id);
       await loadAll();
+      try { await refreshClientOrders(); } catch (_) {}
       toast.success('Opération supprimée.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur suppression.');
