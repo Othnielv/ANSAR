@@ -34,6 +34,7 @@ import {
   isRemoteCaisse,
   refreshCaisseFromApi,
 } from '@/lib/caisse-local';
+import { getOperationsDiverses, refreshOdFromApi } from '@/lib/operations-diverses';
 import type { CreditLike } from '@/lib/client-credit-plafond';
 import { sumEncoursClientPourPlafond } from '@/lib/client-credit-plafond';
 import {
@@ -153,6 +154,35 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
   const [walkInClientOpen, setWalkInClientOpen] = useState(false);
   const [creditsForPlafondSheet, setCreditsForPlafondSheet] = useState<CreditLike[]>([]);
   const [detailSoldeInitial, setDetailSoldeInitial] = useState<number | null>(null);
+  const [movementsForEncours, setMovementsForEncours] = useState<
+    { type: 'entree' | 'sortie'; montant: number; clientTierId?: string }[]
+  >([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      const caisse = getCaisseTransactions().map((t) => ({
+        type: t.type,
+        montant: t.montant,
+        clientTierId: t.clientTierId,
+      }));
+      const od = getOperationsDiverses().map((o) => ({
+        type: o.type,
+        montant: o.montant,
+        clientTierId: o.clientTierId,
+      }));
+      if (!cancelled) setMovementsForEncours([...caisse, ...od]);
+    };
+    load();
+    if (isRemoteCaisse()) {
+      Promise.all([refreshCaisseFromApi(), refreshOdFromApi()])
+        .then(load)
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [detailClient?.id]);
 
   const [formData, setFormData] = useState({
     nom: '',
@@ -408,6 +438,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
           credits: creditsForPlafondSheet,
           clientOrders,
           clientDeliveries,
+          movements: movementsForEncours,
         })
       ) {
         return false;
@@ -566,14 +597,15 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
 
   const encoursFicheClient = useMemo(() => {
     if (!detailClient || detailClient.type !== 'client') {
-      return { total: 0, factures: 0, credits: 0 };
+      return { total: 0, factures: 0, credits: 0, versements: 0 };
     }
     return sumEncoursClientPourPlafond({
       credits: creditsForPlafondSheet,
       client: { id: detailClient.id, nom: detailClient.nom },
       invoices,
+      movements: movementsForEncours,
     });
-  }, [detailClient, creditsForPlafondSheet, invoices]);
+  }, [detailClient, creditsForPlafondSheet, invoices, movementsForEncours]);
 
   const listSortOptions = useMemo(
     () => (isClientsScope ? [...CLIENT_SORT_OPTIONS] : [...THIRD_SORT_OPTIONS]),
@@ -1809,6 +1841,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                               thirdParty,
                               invoices,
                               creditsForPlafondSheet,
+                              movementsForEncours,
                             );
                             if (enc <= 0.01) return null;
                             return (
@@ -2050,6 +2083,12 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                                 {formatFcfa(Math.round(encoursFicheClient.credits))}
                               </>
                             )}
+                          </p>
+                        )}
+                        {encoursFicheClient.versements > 0 && (
+                          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                            − Versements caisse / OD :{' '}
+                            {formatFcfa(Math.round(encoursFicheClient.versements))}
                           </p>
                         )}
                         <p>

@@ -108,11 +108,13 @@ export function getEncoursClient(
   client: Pick<ThirdParty, 'id' | 'nom' | 'plafondCredit'>,
   invoices: Invoice[],
   credits: CreditLike[],
+  movements?: { type: 'entree' | 'sortie'; montant: number; clientTierId?: string }[],
 ): number {
   return sumEncoursClientPourPlafond({
     credits,
     client: { id: client.id, nom: client.nom },
     invoices,
+    movements,
   }).total;
 }
 
@@ -156,6 +158,7 @@ export function matchesClientAdvancedFilters(
     credits: CreditLike[];
     clientOrders: ClientOrder[];
     clientDeliveries: ClientDelivery[];
+    movements?: { type: 'entree' | 'sortie'; montant: number; clientTierId?: string }[];
   },
 ): boolean {
   if (client.type !== 'client') return true;
@@ -186,7 +189,7 @@ export function matchesClientAdvancedFilters(
   }
 
   if (filters.encours !== 'all') {
-    const encours = getEncoursClient(client, ctx.invoices, ctx.credits);
+    const encours = getEncoursClient(client, ctx.invoices, ctx.credits, ctx.movements);
     const plafond = client.plafondCredit;
     if (filters.encours === 'aucun' && encours > 0.01) return false;
     if (filters.encours === 'avec_dette' && encours <= 0.01) return false;
