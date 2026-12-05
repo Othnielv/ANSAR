@@ -650,7 +650,6 @@ export default function Trips() {
             );
             return;
           }
-          const hasPrix = p.prixUnitaire != null && p.prixUnitaire > 0;
           const bonPu =
             selectedBon?.montantBon != null &&
             selectedBon.montantBon > 0 &&
@@ -658,9 +657,9 @@ export default function Trips() {
             selectedBon.quantite > 0
               ? selectedBon.montantBon / selectedBon.quantite
               : 0;
-          if (!hasPrix && bonPu <= 0) {
+          if (bonPu <= 0) {
             toast.error(
-              `Indique un prix unitaire pour « ${p.libelle.trim()} » (sinon aucune facture / encours client).`,
+              'Le bon fournisseur n’a pas de prix unitaire. Renseignez le montant du bon dans Chargements pour que les commandes clients aient un montant.',
             );
             return;
           }
@@ -875,10 +874,22 @@ export default function Trips() {
             sanitizeDateStr(formData.dateAffectation) ||
             sanitizeDateStr(formData.dateDepart) ||
             new Date().toISOString().split('T')[0];
+          // Prix unitaire dérivé du bon fournisseur si disponible (pas saisi au dispatch).
+          const bonPu =
+            selectedBon?.montantBon != null &&
+            selectedBon.montantBon > 0 &&
+            selectedBon.quantite != null &&
+            selectedBon.quantite > 0
+              ? Math.round((selectedBon.montantBon / selectedBon.quantite) * 100) / 100
+              : undefined;
           let camrailCreated = 0;
           for (const p of participantsLint) {
             if (!p.tierId || p.quantite == null || p.quantite <= 0) continue;
-            const ligneMontant = participantLineMontant(p);
+            const puEff = bonPu;
+            const montantEff =
+              puEff != null && p.quantite > 0
+                ? Math.round(puEff * p.quantite)
+                : undefined;
             try {
               await createCamrailOperation({
                 date: affectDate,
@@ -889,8 +900,8 @@ export default function Trips() {
                 referenceAtc: referenceAtc,
                 destinataire: p.libelle.trim(),
                 clientId: p.tierId,
-                prixUnitaire: p.prixUnitaire != null && p.prixUnitaire > 0 ? p.prixUnitaire : undefined,
-                montant: ligneMontant != null && ligneMontant > 0 ? ligneMontant : undefined,
+                prixUnitaire: puEff,
+                montant: montantEff,
                 dateChargement: sanitizeDateStr(formData.dateDepart),
                 numeroWagon: formData.numeroWagon?.trim() || undefined,
                 transporteur: formData.transporteur?.trim() || undefined,
@@ -2277,23 +2288,6 @@ export default function Trips() {
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                   <Label className="text-xs">
-                                    Prix unitaire (FCFA)
-                                    {formData.supplierLoadingId ? ' *' : isAdmin ? ' *' : ' (optionnel)'}
-                                  </Label>
-                                  <NumberInput
-                                    className="mt-1"
-                                    min={0}
-                                    value={p.prixUnitaire ?? 0}
-                                    onChange={(value) =>
-                                      patchParticipant(index, {
-                                        prixUnitaire: value > 0 ? value : undefined,
-                                      })
-                                    }
-                                    placeholder="0"
-                                  />
-                                </div>
-                                <div>
-                                  <Label className="text-xs">
                                     Quantité
                                     {selectedBonForForm?.unite
                                       ? ` (${selectedBonForForm.unite})`
@@ -2306,33 +2300,6 @@ export default function Trips() {
                                     onChange={(value) =>
                                       patchParticipant(index, {
                                         quantite: value > 0 ? value : undefined,
-                                      })
-                                    }
-                                    placeholder="0"
-                                  />
-                                </div>
-                                <div>
-                                  <Label className="text-xs">Montant total (FCFA)</Label>
-                                  <Input
-                                    className="mt-1"
-                                    readOnly
-                                    value={
-                                      montant != null
-                                        ? Math.round(montant).toLocaleString('fr-FR')
-                                        : '—'
-                                    }
-                                  />
-                                </div>
-                                <div>
-                                  <Label className="text-xs">Montant versé (FCFA)</Label>
-                                  <NumberInput
-                                    className="mt-1"
-                                    min={0}
-                                    max={montant != null ? Math.round(montant) : undefined}
-                                    value={p.montantVerse ?? 0}
-                                    onChange={(value) =>
-                                      patchParticipant(index, {
-                                        montantVerse: value > 0 ? value : undefined,
                                       })
                                     }
                                     placeholder="0"
