@@ -191,6 +191,7 @@ export default function Chargements() {
   const [form, setForm] = useState<LoadingFormState>(emptyForm);
 
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignDate, setAssignDate] = useState('');
   const [assignLoading, setAssignLoading] = useState<SupplierLoading | null>(null);
   const [assignClients, setAssignClients] = useState<{ clientId: string; qty: number | undefined }[]>([]);
 
@@ -635,6 +636,8 @@ export default function Chargements() {
       }))
       .filter((a) => a.clientId);
     setAssignClients(existing.length > 0 ? existing : []);
+    // Par défaut : date d'affectation = date de chargement du bon (date de création).
+    setAssignDate((l.dateChargement || '').split('T')[0] || todayIso());
     setAssignDialogOpen(true);
   };
 
@@ -707,7 +710,7 @@ export default function Chargements() {
               quantite: ac.qty,
               unite: assignLoading.unite,
               statut: 'confirmee',
-              dateCommande: todayIso(),
+              dateCommande: assignDate || (assignLoading.dateChargement || '').split('T')[0] || todayIso(),
               notes: assignLoading.numeroBon
                 ? `Affectation · bon ${assignLoading.numeroBon.trim()}`
                 : 'Affectation bon fournisseur',
@@ -1999,6 +2002,25 @@ export default function Chargements() {
                     )}
                   </>
                 )}
+              </div>
+              <div>
+                <Label htmlFor="assign-date" className="text-xs">
+                  Date d'affectation du bon
+                </Label>
+                <Input
+                  id="assign-date"
+                  type="date"
+                  value={assignDate}
+                  onChange={(e) => setAssignDate(e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Par défaut : date de chargement du bon
+                  {assignLoading.dateChargement
+                    ? ` (${(assignLoading.dateChargement || '').split('T')[0]})`
+                    : ''}
+                  .
+                </p>
               </div>
               <div>
                 <ThirdPartyPicker

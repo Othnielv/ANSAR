@@ -757,7 +757,11 @@ export default function Trips() {
                 await syncTripBonToClientAccounts({
                   bon: selectedBon,
                   participants: participantsLint,
-                  dateCommande: formData.dateDepart,
+                  dateCommande:
+                    sanitizeDateStr(formData.dateAffectation) ||
+                    sanitizeDateStr(selectedBon.dateChargement) ||
+                    sanitizeDateStr(formData.dateDepart) ||
+                    new Date().toISOString().split('T')[0],
                   writers: {
                     createClientOrder,
                     updateClientOrder,
@@ -821,7 +825,11 @@ export default function Trips() {
               await syncTripBonToClientAccounts({
                 bon: selectedBon,
                 participants: participantsLint,
-                dateCommande: formData.dateDepart,
+                dateCommande:
+                  sanitizeDateStr(formData.dateAffectation) ||
+                  sanitizeDateStr(selectedBon.dateChargement) ||
+                  sanitizeDateStr(formData.dateDepart) ||
+                  new Date().toISOString().split('T')[0],
                 writers: {
                   createClientOrder,
                   updateClientOrder,
@@ -1342,6 +1350,11 @@ export default function Trips() {
           bon.hubArrivee?.trim() ||
           prev.origine,
         referenceAtc: prev.referenceAtc.trim() || bon.numeroBon?.trim() || prev.referenceAtc,
+        // Pré-remplit la date d'affectation avec la date de chargement du bon.
+        dateAffectation:
+          prev.dateAffectation ||
+          sanitizeDateStr(bon.dateChargement) ||
+          prev.dateAffectation,
       };
     });
   };
@@ -2185,6 +2198,28 @@ export default function Trips() {
                         <Plus className="h-4 w-4 mr-1 shrink-0" />
                         Ajouter un client
                       </Button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                    <div>
+                      <Label htmlFor="bon-date-affectation" className="text-xs">
+                        Date d'affectation du bon
+                      </Label>
+                      <Input
+                        id="bon-date-affectation"
+                        type="date"
+                        className="mt-1"
+                        value={formData.dateAffectation}
+                        onChange={(e) =>
+                          setFormData({ ...formData, dateAffectation: e.target.value })
+                        }
+                      />
+                      <p className="text-[11px] text-muted-foreground mt-1">
+                        {selectedBonForForm?.dateChargement
+                          ? `Par défaut : date de chargement du bon (${(selectedBonForForm.dateChargement || '').split('T')[0]}).`
+                          : 'Par défaut : date de départ de la mission.'}
+                      </p>
                     </div>
                   </div>
 
