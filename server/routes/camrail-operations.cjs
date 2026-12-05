@@ -11,10 +11,11 @@ async function ensureSchema() {
   try {
     await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "clientId" UUID`);
     await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "clientOrderId" UUID`);
+    await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS "prixUnitaire" NUMERIC(14, 2)`);
+    await query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS montant NUMERIC(14, 2)`);
     schemaReady = true;
   } catch (err) {
     console.error('[camrail] ensureSchema failed:', err.message);
-    // Ne bloque pas la lecture/écriture : la suite retombera en erreur si la colonne manque vraiment.
     schemaReady = true;
   }
 }
@@ -103,6 +104,13 @@ async function syncCamrailClientOrder(op, actor) {
   const statut = op.dateLivraison ? 'livree'
     : op.dateChargement ? 'en_preparation'
     : 'confirmee';
+  // prixUnitaire / montant optionnels : viennent du payload d'origine (participants trajet).
+  const pu = op.prixUnitaire != null && num(op.prixUnitaire) > 0 ? num(op.prixUnitaire) : undefined;
+  const mt = op.montant != null && num(op.montant) > 0
+    ? num(op.montant)
+    : pu != null && op.quantite != null && num(op.quantite) > 0
+      ? Math.round(num(op.quantite) * pu * 100) / 100
+      : undefined;
   const fields = {
     clientId,
     clientNom: op.destinataire || null,
@@ -111,6 +119,8 @@ async function syncCamrailClientOrder(op, actor) {
     destination: op.numeroWagon ? `Wagon ${op.numeroWagon}` : undefined,
     quantite: op.quantite != null ? num(op.quantite) : undefined,
     unite: 'sacs',
+    prixUnitaire: pu,
+    montant: mt,
     statut,
     dateCommande: op.date,
     notes,
@@ -152,8 +162,8 @@ async function createOperation(body, actor) {
       (id, date, "camionNom", "camionImmatriculation", quantite, "typeProduit",
        "referenceAtc", "atComplement", destinataire, "dateChargement",
        "dateLivraison", "numeroWagon", commentaires, transporteur, notes, utilisateur, "tripId",
-       "clientId")
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+       "clientId", "prixUnitaire", montant)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
     [
       id,
       dateOnly(body.date),
@@ -173,6 +183,8 @@ async function createOperation(body, actor) {
       body.utilisateur?.trim() || actor?.login || 'Système',
       body.tripId?.trim() || null,
       body.clientId || null,
+      optionalNum(body.prixUnitaire),
+      optionalNum(body.montant),
     ],
   );
 
@@ -211,7 +223,9 @@ async function updateOperation(id, body, actor) {
       transporteur = COALESCE($14, transporteur),
       notes = COALESCE($15, notes),
       "tripId" = COALESCE($16, "tripId"),
-      "clientId" = $17
+      "clientId" = $17,
+      "prixUnitaire" = COALESCE($18, "prixUnitaire"),
+      montant = COALESCE($19, montant)
      WHERE id = $1`,
     [
       id,
@@ -233,6 +247,8 @@ async function updateOperation(id, body, actor) {
       body.notes !== undefined ? body.notes?.trim() || null : null,
       body.tripId !== undefined ? body.tripId?.trim() || null : null,
       body.clientId !== undefined ? body.clientId || null : prev.clientId || null,
+      body.prixUnitaire !== undefined ? optionalNum(body.prixUnitaire) : null,
+      body.montant !== undefined ? optionalNum(body.montant) : null,
     ],
   );
 

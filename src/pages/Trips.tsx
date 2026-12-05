@@ -219,6 +219,7 @@ export default function Trips() {
     createMerchandiseQuality,
     updateMerchandiseQuality,
     deleteMerchandiseQuality,
+    refreshClientOrders,
   } = useApp();
   const navigate = useNavigate();
   const { user, canManageFleet, canManageAccounting, isAdmin } = useAuth();
@@ -338,6 +339,7 @@ export default function Trips() {
     numeroWagon: '',
     transporteur: '',
     modeCamrail: false,
+    dateAffectation: '',
     statut: 'planifie' as TripStatus,
     stops: [] as TripStop[],
     clientParticipants: [] as TripClientParticipant[],
@@ -430,6 +432,7 @@ export default function Trips() {
       numeroWagon: '',
       transporteur: '',
       modeCamrail: false,
+      dateAffectation: '',
       statut: 'planifie' as TripStatus,
       stops: [],
       clientParticipants: [],
@@ -505,6 +508,7 @@ export default function Trips() {
       numeroWagon: trip.numeroWagon ?? '',
       transporteur: trip.transporteur ?? '',
       modeCamrail: Boolean(trip.numeroWagon?.trim()),
+      dateAffectation: '',
       statut: trip.statut,
       stops: initialStopsDraftFromTrip(trip),
       clientParticipants: trip.clientParticipants?.length
@@ -554,6 +558,7 @@ export default function Trips() {
       numeroWagon: trip.numeroWagon ?? '',
       transporteur: trip.transporteur ?? '',
       modeCamrail: Boolean(trip.numeroWagon?.trim()),
+      dateAffectation: '',
       statut: 'planifie',
       stops: draftStops,
       clientParticipants: dupParts,
@@ -613,6 +618,21 @@ export default function Trips() {
         if (formData.supplierLoadingId && participantsLint.length === 0) {
           toast.error('Ajoutez au moins un client pour redistribuer le bon.');
           return;
+        }
+        // Mission Camrail avec participants : la somme doit tenir dans la quantité chargée.
+        if (
+          formData.modeCamrail &&
+          participantsLint.length > 0 &&
+          formData.quantiteChargee != null &&
+          formData.quantiteChargee > 0
+        ) {
+          const qSum = sumParticipantsQuantite(participantsLint);
+          if (qSum > formData.quantiteChargee + 1e-6) {
+            toast.error(
+              `Quantité clients (${qSum}) dépasse la quantité chargée sur le wagon (${formData.quantiteChargee}).`,
+            );
+            return;
+          }
         }
         if (selectedBon?.quantite != null && selectedBon.quantite > 0) {
           const qSum = sumParticipantsQuantite(participantsLint);
@@ -852,6 +872,55 @@ export default function Trips() {
             );
           }
         }
+
+        // Mission Camrail avec participants : crée une opération Camrail par client.
+        if (formData.modeCamrail && participantsLint.length > 0) {
+          const truck = trucks.find(
+            (t) => t.id === formData.tracteurId || t.id === formData.remorqueuseId,
+          );
+          const affectDate =
+            sanitizeDateStr(formData.dateAffectation) ||
+            sanitizeDateStr(formData.dateDepart) ||
+            new Date().toISOString().split('T')[0];
+          let camrailCreated = 0;
+          for (const p of participantsLint) {
+            if (!p.tierId || p.quantite == null || p.quantite <= 0) continue;
+            const ligneMontant = participantLineMontant(p);
+            try {
+              await createCamrailOperation({
+                date: affectDate,
+                camionNom: truck?.nom || undefined,
+                camionImmatriculation: truck?.immatriculation || undefined,
+                quantite: p.quantite,
+                typeProduit: marchandiseLabel || undefined,
+                referenceAtc: referenceAtc,
+                destinataire: p.libelle.trim(),
+                clientId: p.tierId,
+                prixUnitaire: p.prixUnitaire != null && p.prixUnitaire > 0 ? p.prixUnitaire : undefined,
+                montant: ligneMontant != null && ligneMontant > 0 ? ligneMontant : undefined,
+                dateChargement: sanitizeDateStr(formData.dateDepart),
+                numeroWagon: formData.numeroWagon?.trim() || undefined,
+                transporteur: formData.transporteur?.trim() || undefined,
+                commentaires: `Dispatch depuis mission ${itineraireResume(formData.origine, formData.destination)}`,
+                utilisateur: user?.login || 'system',
+                tripId: createdTrip.id,
+              });
+              camrailCreated += 1;
+            } catch (err) {
+              console.error('camrail auto-dispatch', p.libelle, err);
+              toast.error(
+                `Dispatch Camrail échoué pour « ${p.libelle.trim()} » : ${err instanceof Error ? err.message : String(err)}`,
+              );
+            }
+          }
+          if (camrailCreated > 0) {
+            try { await refreshClientOrders(); } catch (_) {}
+            toast.success(
+              `${camrailCreated} opération${camrailCreated > 1 ? 's' : ''} Camrail créée${camrailCreated > 1 ? 's' : ''}.`,
+            );
+          }
+        }
+
         toast.success('Trajet ajouté avec succès');
         setIsDialogOpen(false);
         resetForm();
@@ -2351,27 +2420,46 @@ export default function Trips() {
                         </Select>
                       </div>
                     </div>
-                    <div>
-                      <Label htmlFor="trip-quantite-chargee">
-                        Quantité chargée sur le wagon *
-                      </Label>
-                      <NumberInput
-                        id="trip-quantite-chargee"
-                        min={0}
-                        value={formData.quantiteChargee}
-                        onChange={(value) =>
-                          setFormData({
-                            ...formData,
-                            quantiteChargee: value && value > 0 ? value : undefined,
-                          })
-                        }
-                        allowEmpty
-                        placeholder="Ex: 400"
-                      />
-                      <p className="text-[11px] text-muted-foreground mt-1">
-                        C'est le stock disponible au dispatch dans l'écran Camrail.
-                      </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="trip-quantite-chargee">
+                          Quantité chargée sur le wagon *
+                        </Label>
+                        <NumberInput
+                          id="trip-quantite-chargee"
+                          min={0}
+                          value={formData.quantiteChargee}
+                          onChange={(value) =>
+                            setFormData({
+                              ...formData,
+                              quantiteChargee: value && value > 0 ? value : undefined,
+                            })
+                          }
+                          allowEmpty
+                          placeholder="Ex: 400"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="trip-date-affectation">
+                          Date d'affectation du bon
+                        </Label>
+                        <Input
+                          id="trip-date-affectation"
+                          type="date"
+                          value={formData.dateAffectation}
+                          onChange={(e) =>
+                            setFormData({ ...formData, dateAffectation: e.target.value })
+                          }
+                        />
+                        <p className="text-[11px] text-muted-foreground mt-1">
+                          Par défaut : date de départ.
+                        </p>
+                      </div>
                     </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      Ajoute des participants clients ci-dessus : chaque participant deviendra
+                      une opération Camrail séparée au moment de l'enregistrement.
+                    </p>
                   </>
                 )}
               </div>

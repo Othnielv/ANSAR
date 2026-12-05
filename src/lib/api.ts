@@ -489,6 +489,10 @@ export interface CamrailOperationPayload {
   atComplement?: number | null;
   destinataire?: string;
   clientId?: string | null;
+  /** Prix unitaire client (FCFA/sac). Transmis au client_order lors du sync. */
+  prixUnitaire?: number;
+  /** Montant total ligne (FCFA). Transmis au client_order lors du sync. */
+  montant?: number;
   dateChargement?: string | null;
   dateLivraison?: string | null;
   numeroWagon?: string;
