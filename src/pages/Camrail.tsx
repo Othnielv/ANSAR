@@ -358,6 +358,8 @@ export default function Camrail() {
   const wagonsDisponibles = useMemo<WagonDisponible[]>(() => {
     const wagonTrips = trips.filter((t) => t.numeroWagon?.trim());
     // On compte d'abord par tripId (lien fiable), sinon par wagon (vieux dispatches sans tripId).
+    // Toute op compte dans le "dispatched" du wagon (y compris le placeholder destinataire=CAMRAIL) :
+    // c'est bien de la quantité qui est sortie du chargement du trajet.
     const dispatchedByTrip = new Map<string, number>();
     const dispatchedByWagonOrphan = new Map<string, number>();
     for (const op of operations) {
