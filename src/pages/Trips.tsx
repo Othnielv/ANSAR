@@ -2287,116 +2287,80 @@ export default function Trips() {
                       Redistribuez toute la quantité du bon aux clients avant d’enregistrer la mission.
                     </p>
                   ) : (
-                    <div className="space-y-3">
-                      {formData.clientParticipants.map((p, index) => {
-                        const montant = participantLineMontant(p);
-                        return (
-                          <div
-                            key={p.id}
-                            className="rounded-md border bg-background p-3 space-y-3"
-                          >
-                            <div className="flex flex-wrap items-end gap-2 justify-between">
-                              <div className="flex-1 min-w-[200px]">
-                                <Label className="text-xs">Client *</Label>
-                                <ThirdPartyPicker
-                                  className="mt-1"
-                                  triggerSize="sm"
-                                  options={tiersClientsFiches}
-                                  value={p.tierId ?? ''}
-                                  onValueChange={(tierId) => {
-                                    const id = tierId || undefined;
-                                    const nom = id
-                                      ? tiersClientsFiches.find((c) => c.id === id)?.nom
-                                      : undefined;
-                                    // Auto-remplit la quantité avec le restant du bon si pas encore saisie.
-                                    const bonQty = selectedBonForForm?.quantite;
-                                    const used = sumParticipantsQuantite(
-                                      formData.clientParticipants.filter((_, idx) => idx !== index),
-                                    );
-                                    const suggested =
-                                      bonQty != null && bonQty > 0
-                                        ? Math.max(0, bonQty - used)
-                                        : undefined;
-                                    patchParticipant(index, {
-                                      tierId: id,
-                                      libelle: nom || p.libelle,
-                                      quantite:
-                                        p.quantite != null && p.quantite > 0
-                                          ? p.quantite
-                                          : suggested,
-                                    });
-                                  }}
-                                  placeholder="Choisir un client…"
-                                  searchPlaceholder="Nom, téléphone…"
-                                  orphanLabel={
-                                    p.libelle.trim() && !p.tierId ? p.libelle.trim() : undefined
-                                  }
-                                />
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-9 w-9 text-destructive shrink-0"
-                                onClick={() => removeClientParticipantRow(p.id)}
-                                title="Retirer"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-
-                            {(p.tierId || p.libelle.trim()) && (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                  <Label className="text-xs">
-                                    Quantité
-                                    {selectedBonForForm?.unite
-                                      ? ` (${selectedBonForForm.unite})`
-                                      : ''}
-                                  </Label>
-                                  <NumberInput
-                                    className="mt-1"
-                                    min={0}
-                                    value={p.quantite ?? 0}
-                                    onChange={(value) =>
-                                      patchParticipant(index, {
-                                        quantite: value > 0 ? value : undefined,
-                                      })
-                                    }
-                                    placeholder="0"
-                                  />
-                                </div>
-                                <div>
-                                  <Label className="text-xs">Sous-référence bon</Label>
-                                  <Input
-                                    className="mt-1"
-                                    value={p.sousReferenceBon ?? ''}
-                                    onChange={(e) =>
-                                      patchParticipant(index, {
-                                        sousReferenceBon: e.target.value || undefined,
-                                      })
-                                    }
-                                    placeholder="Réf. client / BL…"
-                                  />
-                                </div>
-                                <div className="sm:col-span-2">
-                                  <Label className="text-xs">Lieu de livraison</Label>
-                                  <Input
-                                    className="mt-1"
-                                    value={p.lieuLivraison ?? ''}
-                                    onChange={(e) =>
-                                      patchParticipant(index, {
-                                        lieuLivraison: e.target.value || undefined,
-                                      })
-                                    }
-                                    placeholder="Chantier, magasin, adresse…"
-                                  />
-                                </div>
-                              </div>
+                    <div className="space-y-2">
+                      {formData.clientParticipants.map((p, index) => (
+                        <div
+                          key={p.id}
+                          className="flex items-end gap-2 rounded-md border bg-background p-2"
+                        >
+                          <div className="flex-1 min-w-0">
+                            {index === 0 && (
+                              <Label className="text-[11px] text-muted-foreground">Client</Label>
                             )}
+                            <ThirdPartyPicker
+                              className="mt-1"
+                              triggerSize="sm"
+                              options={tiersClientsFiches}
+                              value={p.tierId ?? ''}
+                              onValueChange={(tierId) => {
+                                const id = tierId || undefined;
+                                const nom = id
+                                  ? tiersClientsFiches.find((c) => c.id === id)?.nom
+                                  : undefined;
+                                const bonQty = selectedBonForForm?.quantite;
+                                const used = sumParticipantsQuantite(
+                                  formData.clientParticipants.filter((_, idx) => idx !== index),
+                                );
+                                const suggested =
+                                  bonQty != null && bonQty > 0
+                                    ? Math.max(0, bonQty - used)
+                                    : undefined;
+                                patchParticipant(index, {
+                                  tierId: id,
+                                  libelle: nom || p.libelle,
+                                  quantite:
+                                    p.quantite != null && p.quantite > 0
+                                      ? p.quantite
+                                      : suggested,
+                                });
+                              }}
+                              placeholder="Choisir un client…"
+                              searchPlaceholder="Nom, téléphone…"
+                              orphanLabel={
+                                p.libelle.trim() && !p.tierId ? p.libelle.trim() : undefined
+                              }
+                            />
                           </div>
-                        );
-                      })}
+                          <div className="w-28">
+                            {index === 0 && (
+                              <Label className="text-[11px] text-muted-foreground">
+                                Qté{selectedBonForForm?.unite ? ` (${selectedBonForForm.unite})` : ''}
+                              </Label>
+                            )}
+                            <NumberInput
+                              className="mt-1"
+                              min={0}
+                              value={p.quantite ?? 0}
+                              onChange={(value) =>
+                                patchParticipant(index, {
+                                  quantite: value > 0 ? value : undefined,
+                                })
+                              }
+                              placeholder="0"
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 text-destructive shrink-0"
+                            onClick={() => removeClientParticipantRow(p.id)}
+                            title="Retirer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
