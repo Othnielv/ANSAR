@@ -2811,6 +2811,24 @@ export default function Trips() {
                               </Badge>
                             );
                           })()}
+                          {(() => {
+                            const parts = (trip.clientParticipants ?? []).filter(
+                              (p) => p.libelle?.trim() && p.quantite != null && p.quantite > 0,
+                            );
+                            if (parts.length < 2) return null;
+                            return (
+                              <div className="mt-0.5 ml-4 text-[11px] text-muted-foreground/90 space-y-0.5">
+                                {parts.map((p) => (
+                                  <div key={p.id}>
+                                    · {p.libelle.trim()} :{' '}
+                                    <span className="font-medium text-foreground/80">
+                                      {p.quantite!.toLocaleString('fr-FR')}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })()}
                         </div>
                       ) : null}
                       {trip.retourBordereaux ? (
