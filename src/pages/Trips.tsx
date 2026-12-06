@@ -597,16 +597,19 @@ export default function Trips() {
         );
 
         // Détecter les lignes commencées mais pas complétées avant de les ignorer.
+        // Une ligne est OK si elle a un client identifié (libelle OU tierId) ET une quantité.
         for (let i = 0; i < formData.clientParticipants.length; i += 1) {
           const p = formData.clientParticipants[i];
           const libelleOk = Boolean(p.libelle?.trim());
           const tierOk = Boolean(p.tierId?.trim());
           const qtyOk = p.quantite != null && p.quantite > 0;
-          const hasSomething = libelleOk || tierOk || qtyOk;
-          const complete = libelleOk && tierOk && qtyOk;
+          const clientOk = libelleOk || tierOk;
+          const hasSomething = clientOk || qtyOk;
+          const complete = clientOk && qtyOk;
           if (hasSomething && !complete) {
+            const quoiManque = !clientOk ? 'un client' : 'une quantité';
             toast.error(
-              `Ligne client n°${i + 1} incomplète : choisissez un client ET une quantité (ou supprimez la ligne).`,
+              `Ligne client n°${i + 1} incomplète : il manque ${quoiManque} (ou supprimez la ligne).`,
             );
             return;
           }
