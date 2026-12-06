@@ -1370,45 +1370,80 @@ export default function Camrail() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {wagonsDisponibles.map((w) => (
-                    <TableRow key={w.tripId}>
-                      <TableCell className="font-mono font-semibold">{w.wagon}</TableCell>
-                      <TableCell>{w.atc || '—'}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {w.origine} <ArrowRight className="inline h-3 w-3" /> {w.destination}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {w.quantiteTotal.toLocaleString('fr-FR')}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {w.quantiteDispatchee.toLocaleString('fr-FR')}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums font-semibold">
-                        {w.quantiteRestante > 0 ? (
-                          <span className="text-green-600 dark:text-green-400">
-                            {w.quantiteRestante.toLocaleString('fr-FR')}
-                          </span>
-                        ) : (
-                          <Badge variant="secondary" className="text-xs">Complet</Badge>
-                        )}
-                      </TableCell>
-                      {canManageFleet && (
-                        <TableCell className="text-center">
-                          {w.quantiteRestante > 0 ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => dispatchFromWagon(w)}
-                            >
-                              Dispatcher
-                            </Button>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                  {wagonsDisponibles.map((w) => {
+                    // Détail des dispatches de ce wagon/trajet, groupés par destinataire.
+                    const perClient = new Map<string, number>();
+                    for (const op of operations) {
+                      const matchTrip = op.tripId && op.tripId === w.tripId;
+                      const matchWagon = !op.tripId && op.numeroWagon?.trim() === w.wagon;
+                      if (!matchTrip && !matchWagon) continue;
+                      const key = (op.destinataire || '—').trim();
+                      perClient.set(key, (perClient.get(key) || 0) + (op.quantite || 0));
+                    }
+                    const perClientRows = Array.from(perClient.entries()).sort((a, b) =>
+                      frCollator.compare(a[0], b[0]),
+                    );
+                    return (
+                      <>
+                        <TableRow key={w.tripId}>
+                          <TableCell className="font-mono font-semibold">{w.wagon}</TableCell>
+                          <TableCell>{w.atc || '—'}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {w.origine} <ArrowRight className="inline h-3 w-3" /> {w.destination}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {w.quantiteTotal.toLocaleString('fr-FR')}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {w.quantiteDispatchee.toLocaleString('fr-FR')}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums font-semibold">
+                            {w.quantiteRestante > 0 ? (
+                              <span className="text-green-600 dark:text-green-400">
+                                {w.quantiteRestante.toLocaleString('fr-FR')}
+                              </span>
+                            ) : (
+                              <Badge variant="secondary" className="text-xs">Complet</Badge>
+                            )}
+                          </TableCell>
+                          {canManageFleet && (
+                            <TableCell className="text-center">
+                              {w.quantiteRestante > 0 ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => dispatchFromWagon(w)}
+                                >
+                                  Dispatcher
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">—</span>
+                              )}
+                            </TableCell>
                           )}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
+                        </TableRow>
+                        {perClientRows.length > 0 && (
+                          <TableRow key={`${w.tripId}-detail`} className="hover:bg-transparent">
+                            <TableCell
+                              colSpan={canManageFleet ? 7 : 6}
+                              className="py-1 pl-10 text-[11px] text-muted-foreground"
+                            >
+                              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                {perClientRows.map(([nom, qty]) => (
+                                  <span key={nom}>
+                                    · {nom} :{' '}
+                                    <span className="font-medium text-foreground/80 tabular-nums">
+                                      {qty.toLocaleString('fr-FR')}
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

@@ -467,6 +467,8 @@ export default function Trips() {
   const normDate = (d: string) => (d && d.includes('T') ? d.split('T')[0] : d) || '';
 
   const openEditTrip = (trip: Trip) => {
+    // Rafraîchit l'état Camrail pour appliquer immédiatement le verrouillage si besoin.
+    void refreshCamrailOperationsFromApi().then(setCamrailOperations).catch(() => {});
     setEditingTripId(trip.id);
     setFormData({
       tracteurId: trip.tracteurId ?? '',
@@ -1405,6 +1407,12 @@ export default function Trips() {
         : undefined,
     [formData.supplierLoadingId, supplierLoadings],
   );
+
+  /** True si le trajet édité a déjà été dispatché dans Camrail → certains champs sont verrouillés. */
+  const tripHasCamrailDispatch = useMemo(() => {
+    if (!editingTripId) return false;
+    return camrailOperations.some((op) => op.tripId === editingTripId);
+  }, [editingTripId, camrailOperations]);
 
   const bonQtyRemaining = useMemo(() => {
     // Mission wagon : la répartition se fait au dispatch Camrail, le bon n'a pas à être épuisé ici.
@@ -2409,6 +2417,7 @@ export default function Trips() {
                       setFormData((prev) => ({ ...prev, modeCamrail: checked === true }))
                     }
                     className="mt-0.5"
+                    disabled={tripHasCamrailDispatch}
                   />
                   <div className="space-y-0.5">
                     <Label
@@ -2424,6 +2433,14 @@ export default function Trips() {
                   </div>
                 </div>
 
+                {tripHasCamrailDispatch && (
+                  <div className="rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900 px-3 py-2 text-[12px] text-amber-900 dark:text-amber-200">
+                    <strong>Trajet verrouillé :</strong> une partie de la quantité a déjà été dispatchée
+                    dans Camrail. N° Wagon, Transporteur et Quantité chargée sont bloqués ici — passe
+                    par l'écran Camrail pour ajuster.
+                  </div>
+                )}
+
                 {formData.modeCamrail && (
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2437,6 +2454,7 @@ export default function Trips() {
                           }
                           placeholder="Ex: W-12345"
                           required
+                          disabled={tripHasCamrailDispatch}
                         />
                       </div>
                       <div>
@@ -2444,6 +2462,7 @@ export default function Trips() {
                         <Select
                           value={formData.transporteur}
                           onValueChange={(v) => setFormData({ ...formData, transporteur: v })}
+                          disabled={tripHasCamrailDispatch}
                         >
                           <SelectTrigger id="trip-transporteur">
                             <SelectValue placeholder="Choisir un transporteur" />
@@ -2478,6 +2497,7 @@ export default function Trips() {
                           }
                           allowEmpty
                           placeholder="Ex: 400"
+                          disabled={tripHasCamrailDispatch}
                         />
                       </div>
                       <div>
