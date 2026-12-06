@@ -1,5 +1,5 @@
 /** Registre opérations Camrail : wagons, chargement, livraison, transporteur. */
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useApp, type Truck } from '@/contexts/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
@@ -1384,8 +1384,8 @@ export default function Camrail() {
                       frCollator.compare(a[0], b[0]),
                     );
                     return (
-                      <>
-                        <TableRow key={w.tripId}>
+                      <Fragment key={w.tripId}>
+                        <TableRow>
                           <TableCell className="font-mono font-semibold">{w.wagon}</TableCell>
                           <TableCell>{w.atc || '—'}</TableCell>
                           <TableCell className="text-xs text-muted-foreground">
@@ -1423,7 +1423,7 @@ export default function Camrail() {
                           )}
                         </TableRow>
                         {perClientRows.length > 0 && (
-                          <TableRow key={`${w.tripId}-detail`} className="hover:bg-transparent">
+                          <TableRow className="hover:bg-transparent">
                             <TableCell
                               colSpan={canManageFleet ? 7 : 6}
                               className="py-1 pl-10 text-[11px] text-muted-foreground"
@@ -1441,7 +1441,7 @@ export default function Camrail() {
                             </TableCell>
                           </TableRow>
                         )}
-                      </>
+                      </Fragment>
                     );
                   })}
                 </TableBody>
