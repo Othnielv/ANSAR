@@ -10,7 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Trash2, Edit, Building2, Users, Truck, Search, Filter, X, FileDown, FileText, Loader2, UserCircle2, PanelRight, CreditCard, Briefcase, ClipboardList } from 'lucide-react';
+import { Plus, Trash2, Edit, Building2, Users, Truck, Search, Filter, X, FileDown, FileText, Loader2, UserCircle2, PanelRight, CreditCard, Briefcase, ClipboardList, ChevronDown, ChevronUp } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { toast } from 'sonner';
 import PageHeader from '@/components/PageHeader';
 import { useAuth } from '@/contexts/AuthContext';
@@ -150,6 +151,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
   const [clientFilterContact, setClientFilterContact] = useState<ClientContactFilter>('all');
   const [clientAdvancedFilters, setClientAdvancedFilters] =
     useState<ClientFilterState>(EMPTY_CLIENT_FILTERS);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [detailClient, setDetailClient] = useState<ThirdParty | null>(null);
   const [walkInClientOpen, setWalkInClientOpen] = useState(false);
   const [creditsForPlafondSheet, setCreditsForPlafondSheet] = useState<CreditLike[]>([]);
@@ -1495,6 +1497,28 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
             </div>
 
             {isClientsScope && (
+              <Collapsible open={showAdvancedFilters} onOpenChange={setShowAdvancedFilters}>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs text-muted-foreground hover:text-foreground w-full justify-start px-0"
+                  >
+                    {showAdvancedFilters ? (
+                      <ChevronUp className="h-3 w-3 mr-1" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3 mr-1" />
+                    )}
+                    Filtres avancés
+                    {anyClientFilterActive && (
+                      <Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">
+                        actifs
+                      </Badge>
+                    )}
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 pt-2 border-t border-dashed">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground mb-2">Plafond encours (fiche)</Label>
@@ -1566,7 +1590,6 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
               </div>
             )}
 
-            {isClientsScope && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-2 border-t border-dashed">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground mb-2">Sexe</Label>
@@ -1740,6 +1763,8 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                   </Select>
                 </div>
               </div>
+                </CollapsibleContent>
+              </Collapsible>
             )}
           </div>
         </CardContent>
