@@ -1325,6 +1325,8 @@ export default function Trips() {
         chauffeurId: formData.chauffeurId || undefined,
         trips,
         currentTripId: editingTripId || undefined,
+        // Le bon déjà affecté au trajet édité reste sélectionnable même s'il est 'affecte' / 'solde'.
+        keepLoadingId: formData.supplierLoadingId || undefined,
       }),
     [
       supplierLoadings,
@@ -1334,6 +1336,7 @@ export default function Trips() {
       formData.chauffeurId,
       trips,
       editingTripId,
+      formData.supplierLoadingId,
     ],
   );
 
