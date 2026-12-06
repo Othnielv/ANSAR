@@ -2660,8 +2660,6 @@ export default function Trips() {
                 <TableHead className="min-w-[130px]">Chauffeur</TableHead>
                 <TableHead className="min-w-[120px]">Statut</TableHead>
                 <TableHead className="min-w-[100px]">Date départ</TableHead>
-                <TableHead className="min-w-[100px]">Date arrivée</TableHead>
-                <TableHead className="text-right min-w-[90px]">Distance</TableHead>
                 <TableHead className="text-right min-w-[110px]">Recette</TableHead>
                 <TableHead className="text-right min-w-[120px]">Préfinancement</TableHead>
                 <TableHead className="text-right min-w-[110px]">Dépenses</TableHead>
@@ -2779,19 +2777,6 @@ export default function Trips() {
                     <TableCell>{getDriverLabel(trip.chauffeurId)}</TableCell>
                     <TableCell>{getStatusBadge(trip.statut)}</TableCell>
                     <TableCell>{formatDateLocal(trip.dateDepart) || <span className="text-muted-foreground text-xs">Non défini</span>}</TableCell>
-                    <TableCell>
-                      {formatDateLocal(trip.dateArrivee) || <span className="text-muted-foreground text-xs">À définir</span>}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {(() => {
-                        const km = getTripDistanceKm(trip);
-                        return km != null ? (
-                          <span className="font-medium">{km.toLocaleString('fr-FR')} km</span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">-</span>
-                        );
-                      })()}
-                    </TableCell>
                     <TableCell className="text-right font-semibold text-accent">
                       {(() => {
                         const stats = calculateTripStats(trip.id, expenses, trip, invoices);
@@ -3406,6 +3391,15 @@ export default function Trips() {
                       <span className="text-muted-foreground">Arrivée</span>
                       <p className="font-semibold">
                         {formatDateLocal(trip.dateArrivee) || 'À définir'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Distance</span>
+                      <p className="font-semibold">
+                        {(() => {
+                          const km = getTripDistanceKm(trip);
+                          return km != null ? `${km.toLocaleString('fr-FR')} km` : '—';
+                        })()}
                       </p>
                     </div>
                     <div>
