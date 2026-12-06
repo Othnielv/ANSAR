@@ -42,7 +42,7 @@ const MAX_AUDIT_LIMIT = 5000;
 
 const MODULE_OPTIONS = [
   { value: ALL, label: 'Tous les modules' },
-  { value: MOVEMENTS_ONLY, label: 'Mouvements financiers (tous)' },
+  { value: MOVEMENTS_ONLY, label: 'Mouvements (tous modules)' },
   { value: 'bank', label: 'Banque' },
   { value: 'caisse', label: 'Caisse' },
   { value: 'expenses', label: 'Dépenses' },
@@ -53,6 +53,7 @@ const MODULE_OPTIONS = [
   { value: 'client-deliveries', label: 'Livraisons' },
   { value: 'supplier-loadings', label: 'Chargements' },
   { value: 'third-parties', label: 'Tiers' },
+  { value: 'camrail-operations', label: 'Camrail' },
 ];
 
 const ACTION_OPTIONS = [

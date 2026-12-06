@@ -6,6 +6,12 @@ export const MOVEMENT_MODULES = new Set([
   'credits',
   'expenses',
   'invoices',
+  'trips',
+  'client-orders',
+  'client-deliveries',
+  'supplier-loadings',
+  'third-parties',
+  'camrail-operations',
 ]);
 
 export const MODULE_LABELS: Record<string, string> = {
@@ -19,6 +25,7 @@ export const MODULE_LABELS: Record<string, string> = {
   'client-deliveries': 'Livraisons',
   'supplier-loadings': 'Chargements',
   'third-parties': 'Tiers',
+  'camrail-operations': 'Camrail',
 };
 
 export const ACTION_LABELS: Record<string, string> = {
