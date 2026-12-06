@@ -60,6 +60,12 @@ export type ClientsExportContext = {
   soldeInitialByClientId: Map<string, number>;
   /** Mouvements de caisse rattachés à un client (versements / sorties). */
   caisseTransactions?: CaisseTransaction[];
+  /** Opérations diverses rattachées à un client (versements / sorties). */
+  operationsDiverses?: Array<{
+    type: 'entree' | 'sortie';
+    montant: number;
+    clientTierId?: string;
+  }>;
   filtersDescription?: string;
   fileNamePrefix?: string;
 };
@@ -385,10 +391,23 @@ function buildClientDetailBlocks(
     (a, b) => compareDateAsc(a.dateCreation, b.dateCreation),
   );
 
+  const movementsForClient = [
+    ...(ctx.caisseTransactions ?? []).map((t) => ({
+      type: t.type,
+      montant: t.montant,
+      clientTierId: t.clientTierId,
+    })),
+    ...(ctx.operationsDiverses ?? []).map((o) => ({
+      type: o.type,
+      montant: o.montant,
+      clientTierId: o.clientTierId,
+    })),
+  ];
   const encours = sumEncoursClientPourPlafond({
     credits: ctx.credits,
     client: { id: client.id, nom: client.nom },
     invoices: ctx.invoices,
+    movements: movementsForClient,
   });
   const soldeInitial = ctx.soldeInitialByClientId.get(client.id) ?? 0;
   const margePlafond =
@@ -417,9 +436,13 @@ function buildClientDetailBlocks(
       client.plafondCredit != null ? formatFcfaPlain(client.plafondCredit) : 'Non défini',
     ],
     ['Dette / solde initial', soldeInitial > 0 ? formatFcfaPlain(soldeInitial) : 'Aucun'],
-    ['Encours total (estimé)', formatFcfaPlain(encours.total)],
     ['Dont factures impayées', formatFcfaPlain(encours.factures)],
     ['Dont créances / solde initial', formatFcfaPlain(encours.credits)],
+    [
+      '− Versements caisse / OD',
+      encours.versements > 0 ? formatFcfaPlain(encours.versements) : 'Aucun',
+    ],
+    ['Solde net client', formatFcfaPlain(encours.total)],
     [
       'Marge sous plafond',
       margePlafond != null ? formatFcfaPlain(margePlafond) : '—',
@@ -504,15 +527,53 @@ function summaryColumns(ctx: ClientsExportContext) {
         c.plafondCredit != null ? Math.round(c.plafondCredit) : '—',
     },
     {
-      header: 'Encours total (FCFA)',
-      value: (c: ThirdParty) =>
-        Math.round(
+      header: 'Versements client (FCFA)',
+      value: (c: ThirdParty) => {
+        const movs = [
+          ...(ctx.caisseTransactions ?? []).map((t) => ({
+            type: t.type,
+            montant: t.montant,
+            clientTierId: t.clientTierId,
+          })),
+          ...(ctx.operationsDiverses ?? []).map((o) => ({
+            type: o.type,
+            montant: o.montant,
+            clientTierId: o.clientTierId,
+          })),
+        ];
+        const res = sumEncoursClientPourPlafond({
+          credits: ctx.credits,
+          client: { id: c.id, nom: c.nom },
+          invoices: ctx.invoices,
+          movements: movs,
+        });
+        return Math.round(res.versements);
+      },
+    },
+    {
+      header: 'Solde net (FCFA)',
+      value: (c: ThirdParty) => {
+        const movs = [
+          ...(ctx.caisseTransactions ?? []).map((t) => ({
+            type: t.type,
+            montant: t.montant,
+            clientTierId: t.clientTierId,
+          })),
+          ...(ctx.operationsDiverses ?? []).map((o) => ({
+            type: o.type,
+            montant: o.montant,
+            clientTierId: o.clientTierId,
+          })),
+        ];
+        return Math.round(
           sumEncoursClientPourPlafond({
             credits: ctx.credits,
             client: { id: c.id, nom: c.nom },
             invoices: ctx.invoices,
+            movements: movs,
           }).total,
-        ),
+        );
+      },
     },
     {
       header: 'Solde initial (FCFA)',

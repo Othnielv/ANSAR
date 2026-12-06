@@ -696,12 +696,17 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
     const soldeInitialByClientId = await buildSoldeInitialMap(clients);
     if (isRemoteCaisse()) {
       try {
-        await refreshCaisseFromApi();
+        await Promise.all([refreshCaisseFromApi(), refreshOdFromApi()]);
       } catch {
         /* la caisse peut être indisponible : on exporte sans les versements */
       }
     }
     const caisseTransactions = getCaisseTransactions();
+    const operationsDiverses = getOperationsDiverses().map((o) => ({
+      type: o.type,
+      montant: o.montant,
+      clientTierId: o.clientTierId,
+    }));
     return {
       clients,
       clientOrders,
@@ -713,6 +718,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       credits,
       soldeInitialByClientId,
       caisseTransactions,
+      operationsDiverses,
       filtersDescription: getFiltersDescription(),
     };
   };
@@ -725,12 +731,17 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
     const soldeInitialByClientId = await buildSoldeInitialMap([client]);
     if (isRemoteCaisse()) {
       try {
-        await refreshCaisseFromApi();
+        await Promise.all([refreshCaisseFromApi(), refreshOdFromApi()]);
       } catch {
         /* caisse indisponible : export sans versements */
       }
     }
     const caisseTransactions = getCaisseTransactions();
+    const operationsDiverses = getOperationsDiverses().map((o) => ({
+      type: o.type,
+      montant: o.montant,
+      clientTierId: o.clientTierId,
+    }));
     const slug =
       client.nom
         .normalize('NFD')
@@ -749,6 +760,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       credits,
       soldeInitialByClientId,
       caisseTransactions,
+      operationsDiverses,
       filtersDescription: `Client : ${client.nom}`,
       fileNamePrefix: `client_${slug}`,
     };
