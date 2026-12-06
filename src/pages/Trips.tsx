@@ -2476,22 +2476,6 @@ export default function Trips() {
         }
       />
 
-      <Card className="border-teal-500/25 bg-teal-500/5 dark:bg-teal-950/20">
-        <CardContent className="pt-4 pb-4 space-y-2 text-sm">
-          <p className="font-medium text-teal-900 dark:text-teal-100">
-            Rôle de cet écran dans le système actuel
-          </p>
-          <p className="text-muted-foreground leading-relaxed">
-            <strong className="text-foreground">Chargements / Clients</strong> gèrent la chaîne
-            marchandises (bon → affectation → livraison → facture commande).{' '}
-            <strong className="text-foreground">Trajets</strong> gère la mission flotte : quel
-            camion, quel chauffeur, quelles dates, préfinancement, dépenses et facture transport.
-            Si un bon est redistribué à des clients sur le trajet, les commandes / factures
-            correspondantes sont créées ou mises à jour pour impacter le compte client.
-          </p>
-        </CardContent>
-      </Card>
-
       {/* Section de filtres */}
       <Card className="shadow-md">
         <CardHeader className="bg-gradient-to-br from-background to-muted/20 pb-3">
