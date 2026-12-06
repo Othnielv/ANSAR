@@ -34,3 +34,4 @@ backend/*.sqlite
 
 # Raccourcis Windows
 *.lnk
+.playwright-mcp/
