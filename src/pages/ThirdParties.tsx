@@ -1822,12 +1822,13 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                       <div className="flex items-center gap-2 mb-2">
                         <CardTitle className="text-lg">{thirdParty.nom}</CardTitle>
                       </div>
+                      <div className="flex flex-wrap items-center gap-1">
                       <Badge className={getTypeColor(thirdParty.type)}>
                         <span className="mr-1">{getTypeIcon(thirdParty.type)}</span>
                         {getTypeLabel(thirdParty.type)}
                       </Badge>
                       {thirdParty.type === 'client' && (
-                        <div className="flex flex-wrap gap-1 mt-2">
+                        <>
                           {thirdParty.sexe && (
                             <Badge variant="outline" className="text-xs">
                               {formatClientSexeFr(thirdParty.sexe)}
@@ -1849,33 +1850,34 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                             </Badge>
                           )}
                           {(() => {
-                            const enc = getEncoursClient(
-                              thirdParty,
+                            const detail = sumEncoursClientPourPlafond({
+                              credits: creditsForPlafondSheet,
+                              client: { id: thirdParty.id, nom: thirdParty.nom },
                               invoices,
-                              creditsForPlafondSheet,
-                              movementsForEncours,
-                            );
-                            const verse = sumVersementsClient(thirdParty.id, movementsForEncours);
+                              movements: movementsForEncours,
+                            });
+                            // Solde net = versements − (factures + crédits consommés)
+                            const soldeNet =
+                              detail.versements - (detail.factures + detail.credits);
+                            if (Math.abs(soldeNet) < 0.5) return null;
+                            const positif = soldeNet > 0;
                             return (
-                              <>
-                                {enc > 0.01 && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    Encours {formatFcfa(Math.round(enc))}
-                                  </Badge>
-                                )}
-                                {verse > 0.01 && (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-xs border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900"
-                                  >
-                                    Versé {formatFcfa(Math.round(verse))}
-                                  </Badge>
-                                )}
-                              </>
+                              <Badge
+                                variant="outline"
+                                className={
+                                  positif
+                                    ? 'text-xs border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900'
+                                    : 'text-xs border-red-300 bg-red-50 text-red-800 dark:bg-red-950/30 dark:text-red-200 dark:border-red-900'
+                                }
+                              >
+                                Solde {positif ? '+' : '−'}
+                                {formatFcfa(Math.round(Math.abs(soldeNet)))}
+                              </Badge>
                             );
                           })()}
-                        </div>
+                        </>
                       )}
+                      </div>
                       {thirdParty.type === 'proprietaire' && trucksCount > 0 && (
                         <Badge variant="outline" className="ml-2">
                           {trucksCount} camion{trucksCount > 1 ? 's' : ''}
