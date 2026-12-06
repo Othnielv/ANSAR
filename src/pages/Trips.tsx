@@ -1861,19 +1861,11 @@ export default function Trips() {
             <DialogContent className="w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingTripId ? 'Modifier la mission' : 'Nouvelle mission flotte'}</DialogTitle>
-                <DialogDescription>
-                  Camion, bon, chauffeur, itinéraire et recette.
-                </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="tracteur">
-                    Tracteur (optionnel) 
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      ({tracteurs.length} disponible{tracteurs.length > 1 ? 's' : ''})
-                    </span>
-                  </Label>
+                  <Label htmlFor="tracteur">Tracteur</Label>
                   <Select value={formData.tracteurId || 'none'} onValueChange={(value) => {
                     const tracteurId = value === 'none' ? '' : value;
                     const selectedTruck = trucks.find(t => t.id === tracteurId);
@@ -1935,12 +1927,7 @@ export default function Trips() {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="remorqueuse">
-                    Remorqueuse (optionnel)
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      ({remorqueuses.length} disponible{remorqueuses.length > 1 ? 's' : ''})
-                    </span>
-                  </Label>
+                  <Label htmlFor="remorqueuse">Remorqueuse</Label>
                   <Select
                     value={formData.remorqueuseId || 'none'}
                     onValueChange={(value) => {
@@ -1987,12 +1974,7 @@ export default function Trips() {
               </div>
 
               <div>
-                <Label>
-                  Bon
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    ({bonsForForm.length} lié{bonsForForm.length > 1 ? 's' : ''} au camion / chauffeur)
-                  </span>
-                </Label>
+                <Label>Bon</Label>
                 <Select
                   value={formData.supplierLoadingId || 'none'}
                   onValueChange={(value) => {
@@ -2060,9 +2042,6 @@ export default function Trips() {
                 </div>
                 <div>
                   <Label htmlFor="destination">Destination</Label>
-                  <p className="text-xs text-muted-foreground mb-1">
-                    Optionnel : zone ou « À préciser ».
-                  </p>
                   <div className="flex gap-2">
                   <Input
                     id="destination"
@@ -2096,12 +2075,7 @@ export default function Trips() {
               )}
 
               <div>
-                <Label htmlFor="chauffeur">
-                  Chauffeur *
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    ({availableDrivers.length} disponible{availableDrivers.length > 1 ? 's' : ''})
-                  </span>
-                </Label>
+                <Label htmlFor="chauffeur">Chauffeur *</Label>
                 <Select
                   value={formData.chauffeurId}
                   onValueChange={(value) => {
@@ -2151,7 +2125,7 @@ export default function Trips() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="dateDepart">Date de départ (optionnel)</Label>
+                    <Label htmlFor="dateDepart">Date de départ</Label>
                     <Input
                       id="dateDepart"
                       type="date"
@@ -2159,9 +2133,6 @@ export default function Trips() {
                       max={formData.dateArrivee || undefined}
                       onChange={(e) => setFormData({ ...formData, dateDepart: e.target.value })}
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Si non renseignée, seule l'arrivée sera enregistrée.
-                    </p>
                   </div>
                   <div>
                     <Label htmlFor="dateArrivee">Date d&apos;arrivée *</Label>
@@ -2207,32 +2178,8 @@ export default function Trips() {
                       </span>
                     </div>
                   )}
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium">Redistribution du bon</p>
-                      <p className="text-xs text-muted-foreground">
-                        {selectedBonForForm
-                          ? `${selectedBonForForm.numeroBon?.trim() || selectedBonForForm.designation}${
-                              selectedBonForForm.quantite != null
-                                ? ` · ${selectedBonForForm.quantite}${
-                                    selectedBonForForm.unite
-                                      ? ` ${selectedBonForForm.unite}`
-                                      : ''
-                                  }`
-                                : ''
-                            }`
-                          : 'Bon sélectionné'}
-                        {bonQtyRemaining != null
-                          ? bonQtyRemaining <= 1e-9
-                            ? ' · bon complet'
-                            : ` · reste ${bonQtyRemaining}${
-                                selectedBonForForm?.unite
-                                  ? ` ${selectedBonForForm.unite}`
-                                  : ''
-                              } (à épuiser pour enregistrer)`
-                          : ''}
-                      </p>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium">Répartition aux clients</p>
                     <div className="flex gap-2">
                       {selectedBonForForm?.quantite != null &&
                         selectedBonForForm.quantite > 0 &&
@@ -2286,16 +2233,16 @@ export default function Trips() {
                         }
                       />
                       <p className="text-[11px] text-muted-foreground mt-1">
-                        {selectedBonForForm?.dateChargement
-                          ? `Par défaut : date de chargement du bon (${(selectedBonForForm.dateChargement || '').split('T')[0]}).`
-                          : 'Par défaut : date de départ de la mission.'}
+                        Défaut : {selectedBonForForm?.dateChargement
+                          ? (selectedBonForForm.dateChargement || '').split('T')[0]
+                          : 'date de départ'}
                       </p>
                     </div>
                   </div>
 
                   {formData.clientParticipants.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      Redistribuez toute la quantité du bon aux clients avant d’enregistrer la mission.
+                      Ajoute au moins un client pour enregistrer.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -2377,7 +2324,7 @@ export default function Trips() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground rounded-md border border-dashed p-3">
-                  Choisissez un bon ci-dessus pour le redistribuer à un ou plusieurs clients.
+                  Choisis un bon pour le répartir aux clients.
                 </p>
               )}
 
@@ -2390,14 +2337,11 @@ export default function Trips() {
                     value={formData.recette}
                     onChange={(value) => setFormData({ ...formData, recette: value })}
                     required
-                    placeholder="Somme des montants clients"
+                    placeholder="Auto depuis les clients"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Calculée automatiquement depuis les lignes clients.
-                  </p>
                 </div>
                 <div>
-                  <Label htmlFor="prefinancement">Préfinancement (FCFA) (optionnel)</Label>
+                  <Label htmlFor="prefinancement">Préfinancement (FCFA)</Label>
                   <NumberInput
                     id="prefinancement"
                     min={0}
@@ -2419,25 +2363,17 @@ export default function Trips() {
                     className="mt-0.5"
                     disabled={tripHasCamrailDispatch}
                   />
-                  <div className="space-y-0.5">
-                    <Label
-                      htmlFor="trip-mode-camrail"
-                      className="text-sm font-semibold text-sky-800 dark:text-sky-200 cursor-pointer"
-                    >
-                      Mission Camrail / wagon
-                    </Label>
-                    <p className="text-[11px] text-muted-foreground">
-                      La marchandise part vers un wagon et sera répartie entre les clients depuis
-                      l'écran Camrail. Aucune commande client n'est créée ici.
-                    </p>
-                  </div>
+                  <Label
+                    htmlFor="trip-mode-camrail"
+                    className="text-sm font-semibold text-sky-800 dark:text-sky-200 cursor-pointer"
+                  >
+                    Mission Camrail / wagon
+                  </Label>
                 </div>
 
                 {tripHasCamrailDispatch && (
                   <div className="rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900 px-3 py-2 text-[12px] text-amber-900 dark:text-amber-200">
-                    <strong>Trajet verrouillé :</strong> une partie de la quantité a déjà été dispatchée
-                    dans Camrail. N° Wagon, Transporteur et Quantité chargée sont bloqués ici — passe
-                    par l'écran Camrail pour ajuster.
+                    <strong>Verrouillé :</strong> déjà dispatché dans Camrail — ajuste depuis l'écran Camrail.
                   </div>
                 )}
 
@@ -2480,53 +2416,29 @@ export default function Trips() {
                         </Select>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="trip-quantite-chargee">
-                          Quantité chargée sur le wagon *
-                        </Label>
-                        <NumberInput
-                          id="trip-quantite-chargee"
-                          min={0}
-                          value={formData.quantiteChargee}
-                          onChange={(value) =>
-                            setFormData({
-                              ...formData,
-                              quantiteChargee: value && value > 0 ? value : undefined,
-                            })
-                          }
-                          allowEmpty
-                          placeholder="Ex: 400"
-                          disabled={tripHasCamrailDispatch}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="trip-date-affectation">
-                          Date d'affectation du bon
-                        </Label>
-                        <Input
-                          id="trip-date-affectation"
-                          type="date"
-                          value={formData.dateAffectation}
-                          onChange={(e) =>
-                            setFormData({ ...formData, dateAffectation: e.target.value })
-                          }
-                        />
-                        <p className="text-[11px] text-muted-foreground mt-1">
-                          Par défaut : date de départ.
-                        </p>
-                      </div>
+                    <div>
+                      <Label htmlFor="trip-quantite-chargee">Quantité chargée sur le wagon *</Label>
+                      <NumberInput
+                        id="trip-quantite-chargee"
+                        min={0}
+                        value={formData.quantiteChargee}
+                        onChange={(value) =>
+                          setFormData({
+                            ...formData,
+                            quantiteChargee: value && value > 0 ? value : undefined,
+                          })
+                        }
+                        allowEmpty
+                        placeholder="Ex: 400"
+                        disabled={tripHasCamrailDispatch}
+                      />
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
-                      Ajoute des participants clients ci-dessus : chaque participant deviendra
-                      une opération Camrail séparée au moment de l'enregistrement.
-                    </p>
                   </>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="description">Description (optionnel)</Label>
+                <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
                   value={formData.description}
