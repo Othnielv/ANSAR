@@ -1,0 +1,1747 @@
+- generic:
+  - generic:
+    - list
+    - region "Notifications alt+T"
+    - generic [aria-hidden]:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - paragraph: SIA-ANSAR
+                - paragraph: Gestion de flotte
+            - generic:
+              - button
+          - generic:
+            - generic:
+              - generic: a
+              - generic:
+                - paragraph: admin
+                - paragraph: Administrateur
+          - navigation:
+            - paragraph: Navigation
+            - link:
+              - /url: /
+              - generic: Dashboard
+            - link:
+              - /url: /clients
+              - generic: Clients
+            - link:
+              - /url: /historique
+              - generic: Mouvements
+            - link:
+              - /url: /camions
+              - generic: Camions
+            - link:
+              - /url: /tjk
+              - generic: TJK
+            - link:
+              - /url: /camrail
+              - generic: Camrail
+            - link:
+              - /url: /trajets
+              - generic: Trajets
+            - link:
+              - /url: /depot-garoua-boulai
+              - generic: Dépôt Garoua-Boulai
+            - link:
+              - /url: /factures
+              - generic: Factures
+            - link:
+              - /url: /chauffeurs
+              - generic: Chauffeurs
+            - link:
+              - /url: /tiers
+              - generic: Tiers
+            - link:
+              - /url: /fournisseurs
+              - generic: Fournisseurs
+            - link:
+              - /url: /suivi-fournisseurs
+              - generic: Achats fournisseurs
+            - link:
+              - /url: /chargements
+              - generic: Chargements
+            - link:
+              - /url: /articles
+              - generic: Articles
+            - link:
+              - /url: /caisse
+              - generic: Caisse
+            - link:
+              - /url: /soldes-fournisseurs
+              - generic: Soldes Fournisseurs
+            - link:
+              - /url: /operations-diverses
+              - generic: Opérations Diverses
+          - generic:
+            - button: Déconnexion
+            - paragraph: © 2026 SIA-ANSAR
+      - generic:
+        - banner:
+          - button
+          - generic:
+            - heading [level=1]: Trajets
+          - generic:
+            - generic: admin · Administrateur
+            - button
+            - button
+        - main:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - heading [level=1]: Trajets · Missions flotte
+                    - generic:
+                      - generic:
+                        - link:
+                          - /url: /chargements
+                          - text: Chargements
+                        - link:
+                          - /url: /clients
+                          - text: Clients
+                        - button: Export PDF
+                        - button: Export Excel
+                        - button [expanded]: Nouvelle mission
+                  - generic:
+                    - generic:
+                      - generic:
+                        - paragraph: Terminés
+                      - paragraph: "13"
+                    - generic:
+                      - generic:
+                        - paragraph: En cours
+                      - paragraph: "2"
+                    - generic:
+                      - generic:
+                        - paragraph: Planifiés
+                      - paragraph: "11"
+                    - generic:
+                      - generic:
+                        - paragraph: Annulés
+                      - paragraph: "1"
+                    - generic:
+                      - generic:
+                        - paragraph: Encaissement
+                      - paragraph: "0"
+              - generic:
+                - generic:
+                  - paragraph: Rôle de cet écran dans le système actuel
+                  - paragraph:
+                    - strong: Chargements / Clients
+                    - text: gèrent la chaîne marchandises (bon → affectation → livraison → facture commande).
+                    - strong: Trajets
+                    - text: "gère la mission flotte : quel camion, quel chauffeur, quelles dates, préfinancement, dépenses et facture transport. Si un bon est redistribué à des clients sur le trajet, les commandes / factures correspondantes sont créées ou mises à jour pour impacter le compte client."
+              - generic:
+                - generic:
+                  - generic:
+                    - heading [level=3]: Filtres de recherche
+                - generic:
+                  - generic:
+                    - generic:
+                      - text: Recherche générale
+                      - generic:
+                        - textbox:
+                          - /placeholder: Rechercher par client, marchandise, description, arrêts, itinéraire ou chauffeur...
+                    - generic:
+                      - generic:
+                        - text: Camion
+                        - combobox:
+                          - generic: Tous les camions
+                      - generic:
+                        - text: Chauffeur
+                        - combobox:
+                          - generic: Tous les chauffeurs
+                      - generic:
+                        - text: Origine
+                        - combobox:
+                          - generic: Toutes les origines
+                      - generic:
+                        - text: Destination
+                        - combobox:
+                          - generic: Toutes les destinations
+                      - generic:
+                        - text: Statut
+                        - combobox:
+                          - generic: Tous les statuts
+                      - generic:
+                        - generic: Tri
+                        - combobox:
+                          - generic: Date départ (récent → ancien)
+              - generic:
+                - generic:
+                  - heading [level=3]: Missions flotte
+                - generic:
+                  - generic:
+                    - table:
+                      - rowgroup:
+                        - row:
+                          - columnheader: Camion
+                          - columnheader: Mission
+                          - columnheader: Client
+                          - columnheader: Activité liée
+                          - columnheader: Chauffeur
+                          - columnheader: Statut
+                          - columnheader: Date départ
+                          - columnheader: Date arrivée
+                          - columnheader: Distance
+                          - columnheader: Recette
+                          - columnheader: Préfinancement
+                          - columnheader: Dépenses
+                          - columnheader: Solde
+                          - columnheader: Actions
+                      - rowgroup:
+                        - row:
+                          - cell: M25
+                          - cell:
+                            - generic:
+                              - generic: TRJ-5805
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105656"
+                            - generic: "Destinataire : chantier"
+                            - generic: "Qté : 700"
+                          - cell: Ababikir GB
+                          - cell: —
+                          - cell: Amadou Hamadou
+                          - cell:
+                            - generic: Planifié
+                          - cell: 01/12/2026
+                          - cell: 03/12/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M22
+                          - cell:
+                            - generic:
+                              - generic: TRJ-010F
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 105357"
+                            - generic: "Qté : 560"
+                          - cell: CAMRAIL
+                          - cell: —
+                          - cell: Souleymanou Hassana
+                          - cell:
+                            - generic: Planifié
+                          - cell: 30/11/2026
+                          - cell: 01/12/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M17
+                          - cell:
+                            - generic:
+                              - generic: TRJ-B612
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105361"
+                            - generic: "Qté : 700"
+                          - cell: CAMRAIL
+                          - cell: —
+                          - cell: Mohamadou Bachirou
+                          - cell:
+                            - generic: Planifié
+                          - cell: 23/11/2026
+                          - cell: 25/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M21
+                          - cell:
+                            - generic:
+                              - generic: TRJ-FDB7
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103712"
+                            - generic: "Qté : 640"
+                          - cell: CAMRAIL
+                          - cell: —
+                          - cell: Saidou hamidou
+                          - cell:
+                            - generic: Planifié
+                          - cell: 16/11/2026
+                          - cell: 23/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-A3FA
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105577"
+                            - generic: "Qté : 120"
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 6 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: En cours
+                          - cell: 11/11/2026
+                          - cell: 24/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: En cours
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF6
+                          - cell:
+                            - generic:
+                              - generic: TRJ-30A4
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103745"
+                            - generic: "Qté : 300"
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 9 bon(s) (±21 j)
+                          - cell: Mouhammadou Badamassi
+                          - cell:
+                            - generic: Planifié
+                          - cell: 10/11/2026
+                          - cell: 14/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M24
+                          - cell:
+                            - generic:
+                              - generic: TRJ-586E
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 105564"
+                            - generic: "Qté : 600"
+                          - cell: Abakar Oumar
+                          - cell:
+                            - generic: 4 bon(s) (±21 j)
+                          - cell: Oumarou
+                          - cell:
+                            - generic: Planifié
+                          - cell: 05/11/2026
+                          - cell: 30/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M19
+                          - cell:
+                            - generic:
+                              - generic: TRJ-D964
+                              - generic: Douala → NDERE
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103380"
+                            - generic: "Qté : 700"
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 3 bon(s) (±21 j)
+                          - cell: Moussa Issa
+                          - cell:
+                            - generic: Planifié
+                          - cell: 05/11/2026
+                          - cell: 12/11/2026
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF1
+                          - cell:
+                            - generic:
+                              - generic: TRJ-4DCA
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105595"
+                            - generic: "Qté : 180"
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 20 bon(s) (±21 j)
+                          - cell: Haboubakar hassana
+                          - cell:
+                            - generic: En cours
+                          - cell: 28/10/2026
+                          - cell: 23/11/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: En cours
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF2
+                          - cell:
+                            - generic:
+                              - generic: TRJ-A713
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 105358"
+                            - generic: "Qté : 60"
+                          - cell: Elvis Souboum
+                          - cell:
+                            - generic: 25 bon(s) (±21 j)
+                          - cell: Oumarou hadabi
+                          - cell:
+                            - generic: Terminé
+                          - cell: 24/10/2026
+                          - cell: 25/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-2CAD
+                              - generic: douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103323"
+                            - generic: "Qté : 400"
+                          - cell: Ababikir GB
+                          - cell:
+                            - generic: 16 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 19/10/2026
+                          - cell: 19/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 2 000 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF1
+                          - cell:
+                            - generic:
+                              - generic: TRJ-6BEC
+                              - generic: douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103832"
+                            - generic: "Qté : 240"
+                          - cell: Ababikir GB
+                          - cell:
+                            - generic: 23 bon(s) (±21 j)
+                          - cell: Haboubakar hassana
+                          - cell:
+                            - generic: Terminé
+                          - cell: 19/10/2026
+                          - cell: 22/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 1 200 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF2
+                          - cell:
+                            - generic:
+                              - generic: TRJ-4E26
+                              - generic: Douala → NDERE
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105598"
+                            - generic:
+                              - text: "Qté : 100"
+                              - generic: 98 Camrail
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 25 bon(s) (±21 j)
+                          - cell: Oumarou hadabi
+                          - cell:
+                            - generic: Planifié
+                          - cell: 15/10/2026
+                          - cell: 18/10/2026
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-826E
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103323"
+                            - generic: "Qté : 400"
+                          - cell: Abakar Alfa
+                          - cell:
+                            - generic: 14 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 12/10/2026
+                          - cell: 14/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 1 600 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF5
+                          - cell:
+                            - generic:
+                              - generic: TRJ-64CF
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 105362"
+                            - generic: "Qté : 300"
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 14 bon(s) (±21 j)
+                          - cell: Aboubakar Adamou
+                          - cell:
+                            - generic: Planifié
+                          - cell: 09/10/2026
+                          - cell: 18/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF5
+                          - cell:
+                            - generic:
+                              - generic: TRJ-2A2F
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103322"
+                            - generic: "Qté : 300"
+                          - cell: Semic BTP
+                          - cell:
+                            - generic: 14 bon(s) (±21 j)
+                          - cell: Aboubakar Adamou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 06/10/2026
+                          - cell: 06/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 1 350 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-77C8
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103342"
+                            - generic: "Qté : 400"
+                          - cell: Semic BTP
+                          - cell:
+                            - generic: 13 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 06/10/2026
+                          - cell: 06/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 1 800 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF1
+                          - cell:
+                            - generic:
+                              - generic: TRJ-E542
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103309"
+                            - generic: "Qté : 240"
+                          - cell: Shell New Bell
+                          - cell:
+                            - generic: 22 bon(s) (±21 j)
+                          - cell: Haboubakar hassana
+                          - cell:
+                            - generic: Terminé
+                          - cell: 04/10/2026
+                          - cell: 05/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 864 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF1
+                          - cell:
+                            - generic:
+                              - generic: TRJ-8B17
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103849"
+                            - generic: "Qté : 140"
+                          - cell: Abakar Oumar
+                          - cell:
+                            - generic: 22 bon(s) (±21 j)
+                          - cell: Haboubakar hassana
+                          - cell:
+                            - generic: Terminé
+                          - cell: 03/10/2026
+                          - cell: 04/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 630 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF1
+                          - cell:
+                            - generic:
+                              - generic: TRJ-4637
+                              - generic: Douala → DOUALA
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103309"
+                            - generic:
+                              - text: "Qté : 100"
+                              - generic: 30 Camrail
+                          - cell: Ibrahim bois de singe
+                          - cell:
+                            - generic: 22 bon(s) (±21 j)
+                          - cell: Haboubakar hassana
+                          - cell:
+                            - generic: Terminé
+                          - cell: 03/10/2026
+                          - cell: 04/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 360 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF6
+                          - cell:
+                            - generic:
+                              - generic: TRJ-362D
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103833"
+                            - generic: "Qté : 300"
+                          - cell: Faissal Saffana
+                          - cell:
+                            - generic: 20 bon(s) (±21 j)
+                          - cell: Mouhammadou Badamassi
+                          - cell:
+                            - generic: Terminé
+                          - cell: 03/10/2026
+                          - cell: 04/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 1 200 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-818E
+                              - generic: douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103822"
+                            - generic: "Qté : 250"
+                            - generic: RAS
+                          - cell: Elvis Souboum
+                          - cell:
+                            - generic: 13 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 01/10/2026
+                          - cell: 04/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 875 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-E4D2
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 103823"
+                            - generic: "Qté : 150"
+                          - cell: Elvis Souboum
+                          - cell:
+                            - generic: 13 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: 01/10/2026
+                          - cell: 02/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic:
+                              - generic: 0 FCFA
+                              - generic: "Montant trajet : 540 000"
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-C6C9
+                              - generic: douala → Douala
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103822"
+                            - generic: "Qté : 250"
+                          - cell: Souaibou Lagdo
+                          - cell:
+                            - generic: 13 bon(s) (±21 j)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Annulé
+                          - cell: 01/10/2026
+                          - cell: 02/10/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 1 000 000 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 1 000 000 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Annulé
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: TF3
+                          - cell:
+                            - generic:
+                              - generic: TRJ-B112
+                              - generic: Douala → —
+                            - generic: "Qualité : MIRA 42,5R"
+                            - generic: "ATC : L086853"
+                            - generic: "Qté : 400"
+                          - cell: Esso Alain
+                          - cell:
+                            - generic: 17 bon(s)
+                          - cell: Mohamadou Tassiou
+                          - cell:
+                            - generic: Terminé
+                          - cell: Non défini
+                          - cell: 07/10/2026
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox [disabled]:
+                                - generic: Terminé
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M18
+                          - cell:
+                            - generic:
+                              - generic: TRJ-B1FE
+                              - generic: Yaoundé → Garoua
+                            - generic: "Qualité : CIMAF 42,5R"
+                            - generic: "ATC : 103553"
+                            - generic: "Destinataire : chantier"
+                            - generic:
+                              - text: "Qté : 700"
+                              - generic: 700 Camrail
+                          - cell: Ababikir GB
+                          - cell:
+                            - generic: 2 bon(s)
+                          - cell: Hamidja Alhadji abdoulaye
+                          - cell:
+                            - generic: Planifié
+                          - cell: Non défini
+                          - cell: 13/12/2026
+                          - cell:
+                            - generic: 1 101 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                        - row:
+                          - cell: M20
+                          - cell:
+                            - generic:
+                              - generic: TRJ-1895
+                              - generic: Douala → Douala
+                            - generic: "Qualité : CIMAF 32,5R"
+                            - generic: "ATC : 105368"
+                            - generic:
+                              - text: "Qté : 640"
+                              - generic: 500 Camrail
+                          - cell: CAMRAIL
+                          - cell:
+                            - generic: 4 bon(s)
+                          - cell: Mohamadou Bindowo
+                          - cell:
+                            - generic: Planifié
+                          - cell: Non défini
+                          - cell: 01/12/2026
+                          - cell:
+                            - generic: 0 km
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell: "-"
+                          - cell: "-"
+                          - cell:
+                            - generic: 0 FCFA
+                          - cell:
+                            - generic:
+                              - combobox:
+                                - generic: Planifié
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+                              - button
+  - dialog "Modifier la mission" [ref=f1e1544]:
+    - generic [ref=f1e1545]:
+      - heading "Modifier la mission" [level=2] [ref=f1e1546]
+      - paragraph [ref=f1e1547]: Camion, bon, chauffeur, itinéraire et recette.
+    - generic [ref=f1e1548]:
+      - generic [ref=f1e1549]:
+        - generic [ref=f1e1550]:
+          - generic [ref=f1e1551]:
+            - text: Tracteur (optionnel)
+            - generic [ref=f1e1552]: (18 disponibles)
+          - combobox [ref=f1e1553] [cursor=pointer]:
+            - generic:
+              - text: M25
+              - generic: (👤 Amadou Hamadou)
+          - combobox [aria-hidden] [ref=f1e1556]
+        - generic [ref=f1e1557]:
+          - generic [ref=f1e1558]:
+            - text: Remorqueuse (optionnel)
+            - generic [ref=f1e1559]: (0 disponible)
+          - combobox [ref=f1e1560] [cursor=pointer]:
+            - generic: Aucun
+          - combobox [aria-hidden] [ref=f1e1563]
+      - generic [ref=f1e1564]:
+        - generic [ref=f1e1565]:
+          - text: Bon
+          - generic [ref=f1e1566]: (4 liés au camion / chauffeur)
+        - combobox [ref=f1e1567] [cursor=pointer]:
+          - generic: CIMAF 42,5R · CIMAF · 700 sacs
+        - combobox [aria-hidden] [ref=f1e1570]
+      - generic [ref=f1e1571]:
+        - generic [ref=f1e1572]:
+          - text: Origine *
+          - generic [ref=f1e1573]:
+            - textbox "Origine *" [ref=f1e1574]:
+              - /placeholder: Entrer ou sélectionner
+              - text: Douala
+            - button "Choisir sur la carte" [ref=f1e1575] [cursor=pointer]
+        - generic [ref=f1e1576]:
+          - text: Destination
+          - paragraph [ref=f1e1577]: "Optionnel : zone ou « À préciser »."
+          - generic [ref=f1e1578]:
+            - textbox "Destination" [ref=f1e1579]:
+              - /placeholder: Entrer ou sélectionner
+              - text: Douala
+            - button "Choisir sur la carte" [ref=f1e1580] [cursor=pointer]
+      - generic [ref=f1e1581]:
+        - generic [ref=f1e1582]:
+          - text: Chauffeur *
+          - generic [ref=f1e1583]: (17 disponibles)
+        - combobox [ref=f1e1584] [cursor=pointer]:
+          - generic: Amadou Hamadou
+        - combobox [aria-hidden] [ref=f1e1587]
+      - generic [ref=f1e1588]:
+        - generic [ref=f1e1589]:
+          - text: Date de départ (optionnel)
+          - textbox "Date de départ (optionnel)" [ref=f1e1590]: 2026-12-01
+          - paragraph [ref=f1e1591]: Si non renseignée, seule l'arrivée sera enregistrée.
+        - generic [ref=f1e1592]:
+          - text: Date d'arrivée *
+          - textbox "Date d'arrivée *" [ref=f1e1593]: 2026-12-03
+      - generic [ref=f1e1594]:
+        - generic [ref=f1e1595]:
+          - generic [ref=f1e1596]: "0 client · total réparti : 0 / 700 sacs"
+          - generic [ref=f1e1597]: Reste 700
+        - generic [ref=f1e1598]:
+          - generic [ref=f1e1599]:
+            - paragraph [ref=f1e1600]: Redistribution du bon
+            - paragraph [ref=f1e1601]: CIMAF 42,5R · 700 sacs · reste 700 sacs (à épuiser pour enregistrer)
+          - button "Ajouter un client" [ref=f1e1603] [cursor=pointer]
+        - generic [ref=f1e1605]:
+          - text: Date d'affectation du bon
+          - textbox "Date d'affectation du bon" [ref=f1e1606]
+          - paragraph [ref=f1e1607]: "Par défaut : date de chargement du bon (2026-11-07)."
+        - generic [ref=f1e1609]:
+          - generic [ref=f1e1610]:
+            - text: Client
+            - combobox [expanded] [ref=f1e1611] [cursor=pointer]:
+              - generic [ref=f1e1612]: Choisir un client…
+          - generic [ref=f1e1613]:
+            - generic [ref=f1e1614]: Qté (sacs)
+            - textbox "0" [ref=f1e1615]
+          - button "Retirer" [ref=f1e1616] [cursor=pointer]
+      - generic [ref=f1e1617]:
+        - generic [ref=f1e1618]:
+          - text: Recette (FCFA) *
+          - textbox "Recette (FCFA) *" [ref=f1e1619]:
+            - /placeholder: Somme des montants clients
+            - text: "0"
+          - paragraph [ref=f1e1620]: Calculée automatiquement depuis les lignes clients.
+        - generic [ref=f1e1621]:
+          - text: Préfinancement (FCFA) (optionnel)
+          - textbox "Préfinancement (FCFA) (optionnel)" [ref=f1e1622]:
+            - /placeholder: Montant de préfinancement
+            - text: "0"
+      - generic [ref=f1e1624]:
+        - checkbox "Mission Camrail / wagon" [ref=f1e1625] [cursor=pointer]
+        - checkbox [aria-hidden]
+        - generic [ref=f1e1626]:
+          - text: Mission Camrail / wagon
+          - paragraph [ref=f1e1627]: La marchandise part vers un wagon et sera répartie entre les clients depuis l'écran Camrail. Aucune commande client n'est créée ici.
+      - generic [ref=f1e1628]:
+        - text: Description (optionnel)
+        - textbox "Description (optionnel)" [ref=f1e1629]:
+          - /placeholder: Détails supplémentaires
+      - button "Enregistrer les modifications" [disabled]
+    - button "Fermer" [ref=f1e1630] [cursor=pointer]
+  - dialog [ref=f1e1635]:
+    - generic [ref=f1e1636]:
+      - combobox [expanded] [active] [ref=f1e1642]
+      - listbox "Suggestions" [ref=f1e1643]:
+        - group [ref=f1e1645]:
+          - option "Ababikir GB" [selected] [ref=f1e1646]
+          - option "Abakar Alfa" [ref=f1e1651]
+          - option "Abakar Bois de singe" [ref=f1e1656]
+          - option "Abakar Oumar" [ref=f1e1661]
+          - option "ABAKAR OUSTAZ" [ref=f1e1666]
+          - option "Abakar Siddiki" [ref=f1e1671]
+          - option "Abakar Touboro" [ref=f1e1676]
+          - option "Abba Ngaoundal" [ref=f1e1681]
+          - option "Abba Yaoundé" [ref=f1e1686]
+          - option "ABBE JOSEPH" [ref=f1e1691]
+          - option "ABBO DJAFAROU" [ref=f1e1696]
+          - option "Abbo Kendjou" [ref=f1e1701]
+          - option "Abdallah Mahamat" [ref=f1e1706]
+          - option "Abdou GB" [ref=f1e1711]
+          - option "ABDOUL AZIZ SOULEY" [ref=f1e1716]
+          - option "Abdoul Bagui Ndere" [ref=f1e1721]
+          - option "Abdoul Moumine GB" [ref=f1e1726]
+          - option "Abdoul Salam G.B" [ref=f1e1731]
+          - option "Abdoul Wabab Bah" [ref=f1e1736]
+          - option "Abdoul Wahab Mokolo" [ref=f1e1741]
+          - option "Abdoulaye Ngong" [ref=f1e1746]
+          - option "Abdoulaye yassa" [ref=f1e1751]
+          - option "Abdourahman Nassourou" [ref=f1e1756]
+          - option "ABK BERTOUA" [ref=f1e1761]
+          - option "Aboubacar Boubara" [ref=f1e1766]
+          - option "Aboubakar Tignere" [ref=f1e1771]
+          - option "Achat / IYA ADAM" [ref=f1e1776]
+          - option "Achat/M" [ref=f1e1781]
+          - option "Adamou Ado" [ref=f1e1786]
+          - option "Adda Oumar" [ref=f1e1791]
+          - option "Agnes PK14" [ref=f1e1796]
+          - option "Ahmad Ndere" [ref=f1e1801]
+          - option "Ahmad Yagoua" [ref=f1e1806]
+          - option "Ahmadou Moutawakkilou" [ref=f1e1811]
+          - option "Ahmed Pitoa" [ref=f1e1816]
+          - option "Aigle Royal" [ref=f1e1821]
+          - option "Aladji Aminou Garoua" [ref=f1e1826]
+          - option "Aladji Bachirou Bantahi" [ref=f1e1831]
+          - option "Aladji Hamadou Kaka" [ref=f1e1836]
+          - option "Aladji Maroua" [ref=f1e1841]
+          - option "Aladji Oumarou" [ref=f1e1846]
+          - option "Aladji sanoussi" [ref=f1e1851]
+          - option "ALADJI YAYA GAROUA" [ref=f1e1856]
+          - option "Alain Yassa" [ref=f1e1861]
+          - option "Albertine" [ref=f1e1866]
+          - option "Alex Cimaf" [ref=f1e1871]
+          - option "Alfa" [ref=f1e1876]
+          - option "Alh Bouba Bertoua" [ref=f1e1881]
+          - option "Alh bouba meiganga" [ref=f1e1886]
+          - option "Alh Bouba Pette" [ref=f1e1891]
+          - option "Alh Djaouro Touboro" [ref=f1e1896]
+          - option "Alh hamadou gazawa" [ref=f1e1901]
+          - option "Alh Mohamed Haroun" [ref=f1e1906]
+          - option "Alh Mohammadou Banso" [ref=f1e1911]
+          - option "Alh Moustapha GB" [ref=f1e1916]
+          - option "Alh Ouba Bafoussam" [ref=f1e1921]
+          - option "Alh Ousmane Makea" [ref=f1e1926]
+          - option "Alh Sanoussi" [ref=f1e1931]
+          - option "Alh Souaibou" [ref=f1e1936]
+          - option "Alh Yaya GB" [ref=f1e1941]
+          - option "Alh Youssapha GB" [ref=f1e1946]
+          - option "Alhadji Biri GB" [ref=f1e1951]
+          - option "Ali Bertoua" [ref=f1e1956]
+          - option "ALIM MONKAN" [ref=f1e1961]
+          - option "Aliou Mandjou" [ref=f1e1966]
+          - option "Aliou Soudi Batouri" [ref=f1e1971]
+          - option "Amadou Guidiguis/MAMA" [ref=f1e1976]
+          - option "Amana DCC" [ref=f1e1981]
+          - option "Ami yaya yagoua" [ref=f1e1986]
+          - option "Aminou Issa" [ref=f1e1991]
+          - option "Aminou Wordou" [ref=f1e1996]
+          - option "Ancien Etage" [ref=f1e2001]
+          - option "Arabo New-Bell" [ref=f1e2006]
+          - option "Arnaud Construction" [ref=f1e2011]
+          - option "Assec Yassa" [ref=f1e2016]
+          - option "Awalou Batouri" [ref=f1e2021]
+          - option "Awalou Lagdo" [ref=f1e2026]
+          - option "Ayouba Adamou" [ref=f1e2031]
+          - option "Ayouba Cimencam" [ref=f1e2036]
+          - option "Ayouba Nderé" [ref=f1e2041]
+          - option "Babaladji +237656942047 · nasradine86@gmail.com" [ref=f1e2046]:
+            - generic [ref=f1e2049]:
+              - generic [ref=f1e2050]: Babaladji
+              - generic [ref=f1e2051]: +237656942047 · nasradine86@gmail.com
+          - option "Bassoro GB" [ref=f1e2052]
+          - option "Bello Bertoua" [ref=f1e2057]
+          - option "Bello Cimaf" [ref=f1e2062]
+          - option "Bello hassana" [ref=f1e2067]
+          - option "BERTHE KRIBI" [ref=f1e2072]
+          - option "Bertrand Yassa" [ref=f1e2077]
+          - option "Bika Frankiln" [ref=f1e2082]
+          - option "Bouba Bassoro" [ref=f1e2087]
+          - option "Bouba Haddabi" [ref=f1e2092]
+          - option "Bouba ousmanou" [ref=f1e2097]
+          - option "BOUBAKARI Yagoua" [ref=f1e2102]
+          - option "C A C (Central Africa Cement)" [ref=f1e2107]
+          - option "CAMRAIL" [ref=f1e2112]
+          - option "Chanceline" [ref=f1e2117]
+          - option "CHRISTELLE DCC" [ref=f1e2122]
+          - option "CIMAF CAMEROUN" [ref=f1e2127]
+          - option "Cimex" [ref=f1e2132]
+          - option "Client Blandine" [ref=f1e2137]
+          - option "Client Kami" [ref=f1e2142]
+          - option "Client Kumba" [ref=f1e2147]
+          - option "Client Saar" [ref=f1e2152]
+          - option "Client Sali Ndere" [ref=f1e2157]
+          - option "Coditrans" [ref=f1e2162]
+          - option "Colonel ferdinand" [ref=f1e2167]
+          - option "Dabo Edea" [ref=f1e2172]
+          - option "DAIROU TELLO" [ref=f1e2177]
+          - option "DANGOTE CAMEROUN" [ref=f1e2182]
+          - option "Danielle Cimaf" [ref=f1e2187]
+          - option "Demba" [ref=f1e2192]
+          - option "DEPOT BONAMOUSSADI" [ref=f1e2197]
+          - option "Dewa bertoua" [ref=f1e2202]
+          - option "DJAFAROU" [ref=f1e2207]
+          - option "Djallo RCA" [ref=f1e2212]
+          - option "Djibril Bogo" [ref=f1e2217]
+          - option "Djibril Miraco" [ref=f1e2222]
+          - option "DJIBRILLA INGENIEUR (BEN BAZ)" [ref=f1e2227]
+          - option "DJIDDA" [ref=f1e2232]
+          - option "Djiddo Lainde" [ref=f1e2237]
+          - option "Dominique" [ref=f1e2242]
+          - option "Donald Bois de Singe" [ref=f1e2247]
+          - option "Elisabeth Cimaf" [ref=f1e2252]
+          - option "Elvis Souboum" [ref=f1e2257]
+          - option "Elvis yassa" [ref=f1e2262]
+          - option "Emergence Cimpor" [ref=f1e2267]
+          - option "Emily yassa" [ref=f1e2272]
+          - option "Erick GB" [ref=f1e2277]
+          - option "Ernest Edea" [ref=f1e2282]
+          - option "Esso Alain" [ref=f1e2287]
+          - option "Essoh Alain" [ref=f1e2292]
+          - option "ETS Barka Ngong" [ref=f1e2297]
+          - option "Ets Goni" [ref=f1e2302]
+          - option "Ets Hala" [ref=f1e2307]
+          - option "Ets Hala" [ref=f1e2312]
+          - option "Ets Hassan Meiganga" [ref=f1e2317]
+          - option "Ets Lalao Garoua" [ref=f1e2322]
+          - option "ETS Nass" [ref=f1e2327]
+          - option "Ets Ngarkoua" [ref=f1e2332]
+          - option "Ets sadou" [ref=f1e2337]
+          - option "EZEKIEL" [ref=f1e2342]
+          - option "Faissal Saffana" [ref=f1e2347]
+          - option "Farouk bonaloka" [ref=f1e2352]
+          - option "Fayssal Maroua" [ref=f1e2357]
+          - option "Feudjio Franck" [ref=f1e2362]
+          - option "Flavien DCC" [ref=f1e2367]
+          - option "FOFA" [ref=f1e2372]
+          - option "Fokou Cimpor" [ref=f1e2377]
+          - option "Fokou yassa" [ref=f1e2382]
+          - option "FOSSO Marcel" [ref=f1e2387]
+          - option "Fotcheka Yassa" [ref=f1e2392]
+          - option "Francine Yassa" [ref=f1e2397]
+          - option "Franck yassa" [ref=f1e2402]
+          - option "Garba Ali GB" [ref=f1e2407]
+          - option "Garga Lainde" [ref=f1e2412]
+          - option "Gaston" [ref=f1e2417]
+          - option "Gerard Youpe" [ref=f1e2422]
+          - option "GET" [ref=f1e2427]
+          - option "Giscard Cimpor" [ref=f1e2432]
+          - option "Gisele Miraco" [ref=f1e2437]
+          - option "Gites Bati Sarl" [ref=f1e2442]
+          - option "GLS SARL" [ref=f1e2447]
+          - option "Gods Time 677665251" [ref=f1e2452]:
+            - generic [ref=f1e2455]:
+              - generic [ref=f1e2456]: Gods Time
+              - generic [ref=f1e2457]: "677665251"
+          - option "Goni Maiwada" [ref=f1e2458]
+          - option "Goni PYB" [ref=f1e2463]
+          - option "Grand Souaibou" [ref=f1e2468]
+          - option "Habibou" [ref=f1e2473]
+          - option "Hadtabi" [ref=f1e2478]
+          - option "Halidou Ibrahim" [ref=f1e2483]
+          - option "Halilou Baba Guele" [ref=f1e2488]
+          - option "Halilou BMB" [ref=f1e2493]
+          - option "Halilou Bouba" [ref=f1e2498]
+          - option "Hamadama" [ref=f1e2503]
+          - option "Hamadou Abakar" [ref=f1e2508]
+          - option "Hamadou Camtran" [ref=f1e2513]
+          - option "Hamadou Dairou Garoua" [ref=f1e2518]
+          - option "Hamadou djalingo" [ref=f1e2523]
+          - option "HAMADOU GAMBO Gra" [ref=f1e2528]
+          - option "Hamadou Gazawa" [ref=f1e2533]
+          - option "Hamadou GB" [ref=f1e2538]
+          - option "Hamadou Guidiguis/ Abd AZIZ" [ref=f1e2543]
+          - option "Hamadou Kaka" [ref=f1e2548]
+          - option "Hamadou Pette" [ref=f1e2553]
+          - option "Hamadou Tassadje" [ref=f1e2558]
+          - option "Hamadou Yerima Bakari" [ref=f1e2563]
+          - option "Hamidou Petit Adda Oumar" [ref=f1e2568]
+          - option "Hamidou Yagoua" [ref=f1e2573]
+          - option "Hammadou pette" [ref=f1e2578]
+          - option "Hamza 12 Poteaux" [ref=f1e2583]
+          - option "HAMZA ABAKAR" [ref=f1e2588]
+          - option "HAMZA ABOUBAKAR" [ref=f1e2593]
+          - option "Hamza Bogo" [ref=f1e2598]
+          - option "Hamza Garba" [ref=f1e2603]
+          - option "Hamza Makea" [ref=f1e2608]
+          - option "Harouna Garoua" [ref=f1e2613]
+          - option "Harouna kette" [ref=f1e2618]
+          - option "HAROUNA LABARANG" [ref=f1e2623]
+          - option "Hassan Kumbo" [ref=f1e2628]
+          - option "Hassana Oula Ibi" [ref=f1e2633]
+          - option "Hatdabi Souley" [ref=f1e2638]
+          - option "Hayatou deido" [ref=f1e2643]
+          - option "Hissen" [ref=f1e2648]
+          - option "Honore yassa" [ref=f1e2653]
+          - option "Horizon" [ref=f1e2658]
+          - option "Ibrahim Batouri" [ref=f1e2663]
+          - option "Ibrahim bois de singe" [ref=f1e2668]
+          - option "Ibrahim hydro" [ref=f1e2673]
+          - option "Ibrahim RDPC Makea" [ref=f1e2678]
+          - option "Ibrahim siddiki" [ref=f1e2683]
+          - option "Interdistribution" [ref=f1e2688]
+          - option "Isack yassa" [ref=f1e2693]
+          - option "ISHAGA GAZAWA" [ref=f1e2698]
+          - option "Ishaga Maroua" [ref=f1e2703]
+          - option "Ishaga Ngaoundal" [ref=f1e2708]
+          - option "Ismaila Bobbo" [ref=f1e2713]
+          - option "Ismaila Commerciale" [ref=f1e2718]
+          - option "Issa Banyo" [ref=f1e2723]
+          - option "ISSA BERTOUA" [ref=f1e2728]
+          - option "Issa Mohamed Yagoua" [ref=f1e2733]
+          - option "ISSA MOUSSA GAROUA" [ref=f1e2738]
+          - option "Issa Yagoua" [ref=f1e2743]
+          - option "ISSIAKOU GAROUA" [ref=f1e2748]
+          - option "Iya yerima" [ref=f1e2753]
+          - option "JACKIE" [ref=f1e2758]
+          - option "Jakie" [ref=f1e2763]
+          - option "Jean Blaise" [ref=f1e2768]
+          - option "Jean Paul" [ref=f1e2773]
+          - option "Jibirine Yusufu" [ref=f1e2778]
+          - option "JONAS EDEA" [ref=f1e2783]
+          - option "Jonathan ST" [ref=f1e2788]
+          - option "Julio Yaounde" [ref=f1e2793]
+          - option "K-FILS YASSA" [ref=f1e2798]
+          - option "Kamga Miraco" [ref=f1e2803]
+          - option "Kami Kribi" [ref=f1e2808]
+          - option "Kapoko" [ref=f1e2813]
+          - option "Kenta 237675752829 · kenta@gmail.com" [ref=f1e2818]:
+            - generic [ref=f1e2821]:
+              - generic [ref=f1e2822]: Kenta
+              - generic [ref=f1e2823]: 237675752829 · kenta@gmail.com
+          - option "Kenta Cimpor" [ref=f1e2824]
+          - option "Kirikou" [ref=f1e2829]
+          - option "Kolbong yassa" [ref=f1e2834]
+          - option "KRISTIAN KUMBO" [ref=f1e2839]
+          - option "L C Merchants SARL" [ref=f1e2844]
+          - option "Laila Bame" [ref=f1e2849]
+          - option "Lami DCC" [ref=f1e2854]
+          - option "Laminou Bertoua" [ref=f1e2859]
+          - option "Laminou Bouba" [ref=f1e2864]
+          - option "Laminou Ngaoundal" [ref=f1e2869]
+          - option "landry" [ref=f1e2874]
+          - option "Landy Shoes" [ref=f1e2879]
+          - option "LCM Sarl" [ref=f1e2884]
+          - option "LCM SARL" [ref=f1e2889]
+          - option "Leopold" [ref=f1e2894]
+          - option "Leyya Fotso" [ref=f1e2899]
+          - option "Lonthu Industry" [ref=f1e2904]
+          - option "M1" [ref=f1e2909]
+          - option "M03" [ref=f1e2914]
+          - option "M3" [ref=f1e2919]
+          - option "M9" [ref=f1e2924]
+          - option "M10" [ref=f1e2929]
+          - option "M11" [ref=f1e2934]
+          - option "M12" [ref=f1e2939]
+          - option "M13" [ref=f1e2944]
+          - option "M15" [ref=f1e2949]
+          - option "M16" [ref=f1e2954]
+          - option "M17" [ref=f1e2959]
+          - option "M18" [ref=f1e2964]
+          - option "M19" [ref=f1e2969]
+          - option "M20" [ref=f1e2974]
+          - option "M21" [ref=f1e2979]
+          - option "M22" [ref=f1e2984]
+          - option "M23" [ref=f1e2989]
+          - option "M24" [ref=f1e2994]
+          - option "M25" [ref=f1e2999]
+          - option "M26" [ref=f1e3004]
+          - option "Madaka bertoua" [ref=f1e3009]
+          - option "Madame Carole" [ref=f1e3014]
+          - option "Madame Pauline" [ref=f1e3019]
+          - option "Madame Wandjie Marie" [ref=f1e3024]
+          - option "Maffo" [ref=f1e3029]
+          - option "Magasin Bouba" [ref=f1e3034]
+          - option "MAHAMAT BONABERI" [ref=f1e3039]
+          - option "MAHAMAT Djaranbi" [ref=f1e3044]
+          - option "Mahamat Tom" [ref=f1e3049]
+          - option "Mahmad bazou" [ref=f1e3054]
+          - option "Maison Junior" [ref=f1e3059]
+          - option "Malam Goni Petit Djiddo" [ref=f1e3064]
+          - option "Mamoudou Alim" [ref=f1e3069]
+          - option "Mamoudou Bertoua" [ref=f1e3074]
+          - option "Mamoudou GB" [ref=f1e3079]
+          - option "Mamoudou Guider" [ref=f1e3084]
+          - option "Mamoudou Iramas" [ref=f1e3089]
+          - option "Mamoudou Yaouba" [ref=f1e3094]
+          - option "Mbas Mbas Guillaume" [ref=f1e3099]
+          - option "MERIME" [ref=f1e3104]
+          - option "Merimee" [ref=f1e3109]
+          - option "Merveille Cimaf" [ref=f1e3114]
+          - option "Metaux plastiques" [ref=f1e3119]
+          - option "Michel camion" [ref=f1e3124]
+          - option "Michel yassa" [ref=f1e3129]
+          - option "Mikailou" [ref=f1e3134]
+          - option "MIRA-CO SARL" [ref=f1e3139]
+          - option "Mme Boris" [ref=f1e3144]
+          - option "Mme Desire" [ref=f1e3149]
+          - option "Mme TGM" [ref=f1e3154]
+          - option "Modibbo djoubeirou" [ref=f1e3159]
+          - option "Mohamadou Abbo" [ref=f1e3164]
+          - option "Mohamadou Banso" [ref=f1e3169]
+          - option "Mohamed GB" [ref=f1e3174]
+          - option "Mohamed haroun" [ref=f1e3179]
+          - option "Mohamed Safian Meiganga" [ref=f1e3184]
+          - option "Mohamedine" [ref=f1e3189]
+          - option "Mokombo 23769891589 · mokombo@gmail.com" [ref=f1e3194]:
+            - generic [ref=f1e3197]:
+              - generic [ref=f1e3198]: Mokombo
+              - generic [ref=f1e3199]: 23769891589 · mokombo@gmail.com
+          - option "Mougnol DCC" [ref=f1e3200]
+          - option "Mouktar maroua" [ref=f1e3205]
+          - option "Moussa Baiboum" [ref=f1e3210]
+          - option "Moussa Kaele" [ref=f1e3215]
+          - option "MOUSSA MBAIMBOUM" [ref=f1e3220]
+          - option "MOUSSA NOMAYOS" [ref=f1e3225]
+          - option "Moutawakilou 657302830 · Moutawakilou1@gmail.com" [ref=f1e3230]:
+            - generic [ref=f1e3233]:
+              - generic [ref=f1e3234]: Moutawakilou
+              - generic [ref=f1e3235]: 657302830 · Moutawakilou1@gmail.com
+          - option "Moutawakilou" [ref=f1e3236]
+          - option "Nana Moussa Ngawi" [ref=f1e3241]
+          - option "Nathalie Mira" [ref=f1e3246]
+          - option "Ndogmo yassa" [ref=f1e3251]
+          - option "Negoremar Sarl" [ref=f1e3256]
+          - option "Ngoumkoua yassa" [ref=f1e3261]
+          - option "Nkentchap Yassa" [ref=f1e3266]
+          - option "Nouhou GB" [ref=f1e3271]
+          - option "Oga pk14" [ref=f1e3276]
+          - option "OLA ENERGIE" [ref=f1e3281]
+          - option "Olivier ST" [ref=f1e3286]
+          - option "Oncle Dabo Edea" [ref=f1e3291]
+          - option "Osade" [ref=f1e3296]
+          - option "Ouba Bonaloka" [ref=f1e3301]
+          - option "Oumar Farouk" [ref=f1e3306]
+          - option "Oumar GB" [ref=f1e3311]
+          - option "OUMAR GOURMA" [ref=f1e3316]
+          - option "Oumarou Bakary" [ref=f1e3321]
+          - option "Oumarou Farouk" [ref=f1e3326]
+          - option "Oumarou Gazawa" [ref=f1e3331]
+          - option "Oumarou Sisseco" [ref=f1e3336]
+          - option "Ousman Makea" [ref=f1e3341]
+          - option "Ousman Ngawi" [ref=f1e3346]
+          - option "P Ousman GB" [ref=f1e3351]
+          - option "Papa Emma" [ref=f1e3356]
+          - option "Partenaire yassa" [ref=f1e3361]
+          - option "PATRICK DOUALA" [ref=f1e3366]
+          - option "PETIT ABDOUL WAHAB" [ref=f1e3371]
+          - option "Petit Djiddo" [ref=f1e3376]
+          - option "Petit Mobile" [ref=f1e3381]
+          - option "President Danjouma" [ref=f1e3386]
+          - option "PROTECH BTP SARL" [ref=f1e3391]
+          - option "Putta yassa" [ref=f1e3396]
+          - option "Quincaillerie Etudiant" [ref=f1e3401]
+          - option "Quincaillerie revolutionnaire" [ref=f1e3406]
+          - option "Raoul Zongang" [ref=f1e3411]
+          - option "RDPC Makea" [ref=f1e3416]
+          - option "Rene miraco" [ref=f1e3421]
+          - option "Revolutionnaire edea" [ref=f1e3426]
+          - option "Richard Achat" [ref=f1e3431]
+          - option "Rodrigue yassa" [ref=f1e3436]
+          - option "Romeo cimaf" [ref=f1e3441]
+          - option "Roy DCC" [ref=f1e3446]
+          - option "Sadou Holding" [ref=f1e3451]
+          - option "Sadou kaele" [ref=f1e3456]
+          - option "Sahabo Touboro" [ref=f1e3461]
+          - option "Sahel" [ref=f1e3466]
+          - option "Saidou Bafoussam" [ref=f1e3471]
+          - option "SAIDOU BAGORO" [ref=f1e3476]
+          - option "Saidou GB" [ref=f1e3481]
+          - option "SAIDOU YEL" [ref=f1e3486]
+          - option "Salihou Djohong" [ref=f1e3491]
+          - option "SALKI TCHADIEN" [ref=f1e3496]
+          - option "Sardaouna GB" [ref=f1e3501]
+          - option "Sardaouna Idool" [ref=f1e3506]
+          - option "Sarki Yagoua" [ref=f1e3511]
+          - option "Sarki Yassa" [ref=f1e3516]
+          - option "SARKI YASSA" [ref=f1e3521]
+          - option "Seini Maroua" [ref=f1e3526]
+          - option "Semic BTP" [ref=f1e3531]
+          - option "Shell New Bell" [ref=f1e3536]
+          - option "Simon Ngaoundal" [ref=f1e3541]
+          - option "Siya Aime" [ref=f1e3546]
+          - option "Socomac" [ref=f1e3551]
+          - option "Sodecoton" [ref=f1e3556]
+          - option "Sodemat" [ref=f1e3561]
+          - option "Sodimac Cimaf" [ref=f1e3566]
+          - option "Sodimac yassa" [ref=f1e3571]
+          - option "Sombacam" [ref=f1e3576]
+          - option "Sonecom X" [ref=f1e3581]
+          - option "Sonia Bertin" [ref=f1e3586]
+          - option "Sorecam" [ref=f1e3591]
+          - option "Souaibou Lagdo" [ref=f1e3596]
+          - option "Souaibou Manjou" [ref=f1e3601]
+          - option "Souley Bougue" [ref=f1e3606]
+          - option "Souley Gounna" [ref=f1e3611]
+          - option "Souley Modial" [ref=f1e3616]
+          - option "Souley Pitoa" [ref=f1e3621]
+          - option "Souley Poli" [ref=f1e3626]
+          - option "Souleymane Dairou" [ref=f1e3631]
+          - option "Souleymane Labaran" [ref=f1e3636]
+          - option "Souleymanou Mohamadou" [ref=f1e3641]
+          - option "Stephane bonaberi" [ref=f1e3646]
+          - option "STEPHANIE NEW BELL" [ref=f1e3651]
+          - option "Steve Hopital General" [ref=f1e3656]
+          - option "STS Sarl ( Client ben baz)" [ref=f1e3661]
+          - option "Tagni yassa" [ref=f1e3666]
+          - option "Tchinda Yaounde" [ref=f1e3671]
+          - option "TELLAS" [ref=f1e3676]
+          - option "TF1" [ref=f1e3681]
+          - option "TF2" [ref=f1e3686]
+          - option "TF3" [ref=f1e3691]
+          - option "TF5" [ref=f1e3696]
+          - option "TF6" [ref=f1e3701]
+          - option "Thomas Yassa" [ref=f1e3706]
+          - option "TJK" [ref=f1e3711]
+          - option "TOK" [ref=f1e3716]
+          - option "TOKORA" [ref=f1e3721]
+          - option "TRANSPORTEUR ABDOURAOUF" [ref=f1e3726]
+          - option "TRANSPORTEUR HAMADOU SOULEY" [ref=f1e3731]
+          - option "Valerie DCC" [ref=f1e3736]
+          - option "Vieux Lion Makak" [ref=f1e3741]
+          - option "Wiliam Cimpor" [ref=f1e3746]
+          - option "Willi Cimpor" [ref=f1e3751]
+          - option "William Yassa" [ref=f1e3756]
+          - option "Wombo Rigue" [ref=f1e3761]
+          - option "Yannick Mbanga Pongo" [ref=f1e3766]
+          - option "Yaouba manda" [ref=f1e3771]
+          - option "YASSA" [ref=f1e3776]
+          - option "YAYA 658545115" [ref=f1e3781]:
+            - generic [ref=f1e3784]:
+              - generic [ref=f1e3785]: YAYA
+              - generic [ref=f1e3786]: "658545115"
+          - option "Yaya Alim Monkam" [ref=f1e3787]
+          - option "Yaya Baouro" [ref=f1e3792]
+          - option "Yaya Bello" [ref=f1e3797]
+          - option "Yaya Foumbot" [ref=f1e3802]
+          - option "Yaya GB" [ref=f1e3807]
+          - option "Yaya Guider" [ref=f1e3812]
+          - option "Yaya Marijo GB" [ref=f1e3817]
+          - option "Yaya Oustas" [ref=f1e3822]
+          - option "Yerima Grand Marche" [ref=f1e3827]
+          - option "Youssouf Mboppi" [ref=f1e3832]
+          - option "Youssouf Rigue" [ref=f1e3837]
+          - option "Yves Cimpor" [ref=f1e3842]
+          - option "Zakari bonaberi" [ref=f1e3847]
+          - option "Zaki yassa" [ref=f1e3852]

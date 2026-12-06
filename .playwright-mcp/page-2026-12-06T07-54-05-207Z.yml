@@ -1,0 +1,23 @@
+- generic [ref=e2]:
+  - region "Notifications (F8)":
+    - list
+  - region "Notifications alt+T"
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e10]:
+        - img "ANSA'R sarl"
+      - heading "SIA-ANSAR" [level=1] [ref=e11]
+      - paragraph [ref=e12]: Gestion de flotte · Cameroun
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - text: Utilisateur
+        - combobox [ref=e15] [cursor=pointer]:
+          - generic: Choisir un utilisateur
+        - combobox [aria-hidden] [ref=e18]
+      - generic [ref=e19]:
+        - text: Mot de passe
+        - generic [ref=e20]:
+          - textbox "••••••••" [ref=e24]
+          - button [ref=e25] [cursor=pointer]
+      - button "Se connecter" [ref=e29] [cursor=pointer]
+    - paragraph [ref=e30]: SIA-ANSAR © 2026

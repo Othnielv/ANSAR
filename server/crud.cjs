@@ -18,11 +18,18 @@ function quoteIdent(name) {
   return `"${name.replace(/"/g, '')}"`;
 }
 
-function mapRow(row, numericKeys = []) {
+function mapRow(row, numericKeys = [], jsonKeys = []) {
   if (!row) return null;
   const j = rowToJson(row);
   for (const k of numericKeys) {
     if (j[k] != null) j[k] = num(j[k]);
+  }
+  // jsonb peut revenir en string (pooler Supabase, etc.) : on parse ici.
+  for (const k of jsonKeys) {
+    const v = j[k];
+    if (typeof v === 'string' && v.trim()) {
+      try { j[k] = JSON.parse(v); } catch (_) { /* on laisse tel quel */ }
+    }
   }
   return j;
 }
@@ -45,12 +52,12 @@ function createTableApi(opts) {
       `SELECT * FROM ${table}${whereSql ? ` WHERE ${whereSql}` : ''} ORDER BY ${orderBy}`,
       params,
     );
-    return rows.map((r) => mapRow(r, numericKeys));
+    return rows.map((r) => mapRow(r, numericKeys, jsonKeys));
   }
 
   async function get(id) {
     const { rows } = await query(`SELECT * FROM ${table} WHERE id = $1`, [id]);
-    return mapRow(rows[0], numericKeys);
+    return mapRow(rows[0], numericKeys, jsonKeys);
   }
 
   async function create(body, actor) {
