@@ -1069,13 +1069,11 @@ export default function Trips() {
     camrailOpsForTrip(tripId).reduce((s, op) => s + op.quantite, 0);
 
   const openCamrailDialog = (trip: Trip) => {
-    const sent = camrailQteSentForTrip(trip.id);
-    const remaining =
-      trip.quantiteChargee != null && trip.quantiteChargee > 0
-        ? Math.max(0, trip.quantiteChargee - sent)
-        : undefined;
+    // All-or-nothing: on envoie TOUTE la quantité chargée du trajet, en une seule fois.
     setCamrailTrip(trip);
-    setCamrailQte(remaining);
+    setCamrailQte(
+      trip.quantiteChargee != null && trip.quantiteChargee > 0 ? trip.quantiteChargee : undefined,
+    );
     setCamrailDestinataire('CAMRAIL');
     setCamrailWagon(trip.numeroWagon || '');
     setCamrailTransporteur(trip.transporteur || '');
@@ -1084,23 +1082,23 @@ export default function Trips() {
 
   const handleSendToCamrail = async () => {
     if (!camrailTrip) return;
-    if (!camrailQte || camrailQte <= 0) {
-      toast.error('Indiquez une quantité supérieure à 0.');
+    if (camrailTrip.quantiteChargee == null || camrailTrip.quantiteChargee <= 0) {
+      toast.error('Renseigne la quantité chargée sur le trajet avant de l\'envoyer à Camrail.');
       return;
     }
-    if (!camrailDestinataire.trim()) {
-      toast.error('Indiquez un destinataire.');
+    if (!camrailWagon.trim() && !camrailTrip.numeroWagon?.trim()) {
+      toast.error('N° Wagon obligatoire.');
       return;
     }
     const sent = camrailQteSentForTrip(camrailTrip.id);
-    if (
-      camrailTrip.quantiteChargee != null &&
-      camrailTrip.quantiteChargee > 0 &&
-      sent + camrailQte > camrailTrip.quantiteChargee + 0.01
-    ) {
-      toast.error(
-        `Quantité totale envoyée (${(sent + camrailQte).toLocaleString('fr-FR')}) dépasse la quantité chargée (${camrailTrip.quantiteChargee.toLocaleString('fr-FR')}).`,
-      );
+    if (sent > 0) {
+      toast.error('Ce trajet a déjà été envoyé à Camrail. Envoi partiel interdit.');
+      return;
+    }
+    // On force la quantité au total du trajet (all-or-nothing).
+    const fullQty = camrailTrip.quantiteChargee;
+    if (!camrailDestinataire.trim()) {
+      toast.error('Indiquez un destinataire.');
       return;
     }
     const truck = trucks.find(
@@ -1112,7 +1110,7 @@ export default function Trips() {
           date: new Date().toISOString().split('T')[0],
           camionNom: truck?.nom || undefined,
           camionImmatriculation: truck?.immatriculation || undefined,
-          quantite: camrailQte!,
+          quantite: fullQty,
           typeProduit: camrailTrip.marchandise || undefined,
           referenceAtc: camrailTrip.referenceAtc || undefined,
           destinataire: camrailDestinataire.trim(),
@@ -3233,13 +3231,18 @@ export default function Trips() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="camrail-wagon">N° Wagon</Label>
+                  <Label htmlFor="camrail-wagon">N° Wagon *</Label>
                   <Input
                     id="camrail-wagon"
                     value={camrailWagon}
-                    onChange={(e) => setCamrailWagon(e.target.value)}
-                    placeholder="Ex: W-12345"
+                    readOnly
+                    disabled
+                    className="bg-muted cursor-not-allowed"
+                    placeholder="Défini sur le trajet"
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    Repris du trajet. Pour le changer, modifie le trajet.
+                  </p>
                 </div>
 
                 <div className="space-y-2">
@@ -3264,25 +3267,33 @@ export default function Trips() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="camrail-qte">Quantité à envoyer *</Label>
-                  <NumberInput
+                  <Label htmlFor="camrail-qte">Quantité à envoyer (totalité)</Label>
+                  <Input
                     id="camrail-qte"
-                    value={camrailQte}
-                    onChange={(v) => setCamrailQte(v)}
-                    min={0}
-                    placeholder="Ex. 100"
+                    value={
+                      camrailTrip.quantiteChargee != null && camrailTrip.quantiteChargee > 0
+                        ? camrailTrip.quantiteChargee.toLocaleString('fr-FR')
+                        : '—'
+                    }
+                    readOnly
+                    disabled
+                    className="bg-muted cursor-not-allowed"
                   />
-                  {remaining != null && camrailQte != null && camrailQte > remaining + 0.01 && (
-                    <p className="text-xs text-destructive">
-                      Dépasse le reste disponible ({remaining.toLocaleString('fr-FR')}).
-                    </p>
-                  )}
+                  <p className="text-[11px] text-muted-foreground">
+                    Envoi en une seule fois : la totalité du trajet. Pas d'envoi partiel.
+                  </p>
                 </div>
 
                 <Button
                   className="w-full"
                   onClick={() => void handleSendToCamrail()}
-                  disabled={isSubmitting || !camrailQte || camrailQte <= 0}
+                  disabled={
+                    isSubmitting ||
+                    sent > 0 ||
+                    !camrailTrip.quantiteChargee ||
+                    camrailTrip.quantiteChargee <= 0 ||
+                    !(camrailWagon.trim() || camrailTrip.numeroWagon?.trim())
+                  }
                 >
                   {isSubmitting ? (
                     <>
