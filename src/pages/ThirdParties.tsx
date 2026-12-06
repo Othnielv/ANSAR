@@ -36,7 +36,7 @@ import {
 } from '@/lib/caisse-local';
 import { getOperationsDiverses, refreshOdFromApi } from '@/lib/operations-diverses';
 import type { CreditLike } from '@/lib/client-credit-plafond';
-import { sumEncoursClientPourPlafond } from '@/lib/client-credit-plafond';
+import { sumEncoursClientPourPlafond, sumVersementsClient } from '@/lib/client-credit-plafond';
 import {
   createClientInitialBalance,
   getClientInitialBalanceMontant,
@@ -1855,11 +1855,23 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                               creditsForPlafondSheet,
                               movementsForEncours,
                             );
-                            if (enc <= 0.01) return null;
+                            const verse = sumVersementsClient(thirdParty.id, movementsForEncours);
                             return (
-                              <Badge variant="secondary" className="text-xs">
-                                Encours {formatFcfa(Math.round(enc))}
-                              </Badge>
+                              <>
+                                {enc > 0.01 && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    Encours {formatFcfa(Math.round(enc))}
+                                  </Badge>
+                                )}
+                                {verse > 0.01 && (
+                                  <Badge
+                                    variant="outline"
+                                    className="text-xs border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900"
+                                  >
+                                    Versé {formatFcfa(Math.round(verse))}
+                                  </Badge>
+                                )}
+                              </>
                             );
                           })()}
                         </div>
