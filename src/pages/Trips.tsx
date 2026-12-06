@@ -22,7 +22,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Trash2, MapPin, Route, CheckCircle, Clock, XCircle, FileText, Filter, X, Search, Download, Eye, DollarSign, Loader2, ListOrdered, ChevronUp, ChevronDown, Pencil, Copy, ListPlus, Receipt, Link2, Train } from 'lucide-react';
+import { Plus, Trash2, MapPin, Route, CheckCircle, Clock, XCircle, FileText, Filter, X, Search, Download, Eye, DollarSign, Loader2, ListOrdered, ChevronUp, ChevronDown, Pencil, Copy, ListPlus, Receipt, Link2, Train, MoreHorizontal } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import { canDeleteTrip, calculateTripStats, formatTripStatusFr, getTripRemainingRecetteToInvoice, sumMontantTTCForTripInvoices } from '@/lib/sync-utils';
 import CityPicker, { CAMEROON_CITIES } from '@/components/CityPicker';
@@ -2860,101 +2867,80 @@ export default function Trips() {
                             <SelectItem value="annule" disabled={trip.statut === 'termine' || trip.statut === 'annule'}>Annulé</SelectItem>
                           </SelectContent>
                         </Select>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedTripForDetail(trip);
-                            setIsTripDetailDialogOpen(true);
-                          }}
-                          className="h-8 w-8 p-0"
-                          title="Détails du trajet : opérations, bons, livraisons, dépenses"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        {canManageFleet && trip.statut !== 'annule' && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openEditTrip(trip)}
-                              className="h-8 w-8 p-0"
-                              title="Modifier le trajet (itinéraire, client, recette, arrêts…)"
-                            >
-                              <Pencil className="h-4 w-4" />
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button size="sm" variant="outline" className="h-8 w-8 p-0" title="Actions">
+                              <MoreHorizontal className="h-4 w-4" />
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => duplicateTripAsDraft(trip)}
-                              className="h-8 w-8 p-0"
-                              title="Dupliquer vers un nouveau trajet (brouillon)"
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-56">
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedTripForDetail(trip);
+                                setIsTripDetailDialogOpen(true);
+                              }}
                             >
-                              <Copy className="h-4 w-4" />
-                            </Button>
-                          </>
-                        )}
-                        {canManageFleet && trip.statut !== 'termine' && trip.statut !== 'annule' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openStopsDialog(trip)}
-                            className="h-8 w-8 p-0"
-                            title="Chaîne d’arrêts : chargements fournisseurs, livraisons clients"
-                          >
-                            <ListOrdered className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {canManageAccounting && trip.statut !== 'annule' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openTripExpense(trip.id)}
-                            className="h-8 w-8 p-0"
-                            title="Enregistrer une sortie depuis Caisse"
-                          >
-                            <Receipt className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {canManageAccounting &&
-                          trip.recette > 0 &&
-                          getTripRemainingRecetteToInvoice(trip, invoices) > 0.01 && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openTripInvoicing(trip.id)}
-                              className="h-8 w-8 p-0"
-                              title="Facturer ce trajet (ou le reste) · plusieurs clients possibles"
-                            >
-                              <FileText className="h-4 w-4" />
-                            </Button>
-                          )}
-                        {canManageFleet && trip.statut !== 'annule' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openCamrailDialog(trip)}
-                            className="h-8 w-8 p-0"
-                            title={`Envoyer à Camrail${
-                              trip.quantiteChargee != null && trip.quantiteChargee > 0
-                                ? ` (${camrailQteSentForTrip(trip.id).toLocaleString('fr-FR')} / ${trip.quantiteChargee.toLocaleString('fr-FR')} envoyé)`
-                                : ''
-                            }`}
-                          >
-                            <Train className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {canManageFleet && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => handleDeleteTrip(trip.id)}
-                          className="h-8 w-8 p-0"
-                          title="Supprimer le trajet"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                        )}
+                              <Eye className="h-4 w-4 mr-2" />
+                              Détails
+                            </DropdownMenuItem>
+                            {canManageFleet && trip.statut !== 'annule' && (
+                              <>
+                                <DropdownMenuItem onClick={() => openEditTrip(trip)}>
+                                  <Pencil className="h-4 w-4 mr-2" />
+                                  Modifier
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => duplicateTripAsDraft(trip)}>
+                                  <Copy className="h-4 w-4 mr-2" />
+                                  Dupliquer
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            {canManageFleet && trip.statut !== 'termine' && trip.statut !== 'annule' && (
+                              <DropdownMenuItem onClick={() => openStopsDialog(trip)}>
+                                <ListOrdered className="h-4 w-4 mr-2" />
+                                Chaîne d'arrêts
+                              </DropdownMenuItem>
+                            )}
+                            {canManageAccounting && trip.statut !== 'annule' && (
+                              <DropdownMenuItem onClick={() => openTripExpense(trip.id)}>
+                                <Receipt className="h-4 w-4 mr-2" />
+                                Sortie caisse
+                              </DropdownMenuItem>
+                            )}
+                            {canManageAccounting &&
+                              trip.recette > 0 &&
+                              getTripRemainingRecetteToInvoice(trip, invoices) > 0.01 && (
+                                <DropdownMenuItem onClick={() => openTripInvoicing(trip.id)}>
+                                  <FileText className="h-4 w-4 mr-2" />
+                                  Facturer
+                                </DropdownMenuItem>
+                              )}
+                            {canManageFleet && trip.statut !== 'annule' && (
+                              <DropdownMenuItem onClick={() => openCamrailDialog(trip)}>
+                                <Train className="h-4 w-4 mr-2" />
+                                Envoyer à Camrail
+                                {trip.quantiteChargee != null && trip.quantiteChargee > 0 && (
+                                  <span className="ml-auto text-[11px] text-muted-foreground">
+                                    {camrailQteSentForTrip(trip.id).toLocaleString('fr-FR')}/
+                                    {trip.quantiteChargee.toLocaleString('fr-FR')}
+                                  </span>
+                                )}
+                              </DropdownMenuItem>
+                            )}
+                            {canManageFleet && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteTrip(trip.id)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-2" />
+                                  Supprimer
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                 </div>
                     </TableCell>
                   </TableRow>
