@@ -1091,23 +1091,27 @@ export default function Trips() {
 
   const handleSendToCamrail = async () => {
     if (!camrailTrip) return;
-    if (camrailTrip.quantiteChargee == null || camrailTrip.quantiteChargee <= 0) {
-      toast.error('Renseigne la quantité chargée sur le trajet avant de l\'envoyer à Camrail.');
+    if (!camrailQte || camrailQte <= 0) {
+      toast.error('Indiquez une quantité supérieure à 0.');
       return;
     }
-    if (!camrailWagon.trim() && !camrailTrip.numeroWagon?.trim()) {
+    if (!camrailWagon.trim()) {
       toast.error('N° Wagon obligatoire.');
       return;
     }
-    const sent = camrailQteSentForTrip(camrailTrip.id);
-    if (sent > 0) {
-      toast.error('Ce trajet a déjà été envoyé à Camrail. Envoi partiel interdit.');
-      return;
-    }
-    // On force la quantité au total du trajet (all-or-nothing).
-    const fullQty = camrailTrip.quantiteChargee;
     if (!camrailDestinataire.trim()) {
       toast.error('Indiquez un destinataire.');
+      return;
+    }
+    const sent = camrailQteSentForTrip(camrailTrip.id);
+    if (
+      camrailTrip.quantiteChargee != null &&
+      camrailTrip.quantiteChargee > 0 &&
+      sent + camrailQte > camrailTrip.quantiteChargee + 0.01
+    ) {
+      toast.error(
+        `Quantité totale (${(sent + camrailQte).toLocaleString('fr-FR')}) dépasse la qté chargée (${camrailTrip.quantiteChargee.toLocaleString('fr-FR')}).`,
+      );
       return;
     }
     const truck = trucks.find(
@@ -1119,7 +1123,7 @@ export default function Trips() {
           date: camrailDate || new Date().toISOString().split('T')[0],
           camionNom: truck?.nom || undefined,
           camionImmatriculation: truck?.immatriculation || undefined,
-          quantite: fullQty,
+          quantite: camrailQte!,
           typeProduit: camrailTrip.marchandise || undefined,
           referenceAtc: camrailTrip.referenceAtc || undefined,
           destinataire: camrailDestinataire.trim(),
@@ -3238,21 +3242,20 @@ export default function Trips() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="camrail-qte">Quantité à envoyer (totalité)</Label>
-                  <Input
+                  <Label htmlFor="camrail-qte">Quantité à envoyer *</Label>
+                  <NumberInput
                     id="camrail-qte"
-                    value={
-                      camrailTrip.quantiteChargee != null && camrailTrip.quantiteChargee > 0
-                        ? camrailTrip.quantiteChargee.toLocaleString('fr-FR')
-                        : '—'
-                    }
-                    readOnly
-                    disabled
-                    className="bg-muted cursor-not-allowed"
+                    value={camrailQte}
+                    onChange={(v) => setCamrailQte(v)}
+                    min={0}
+                    allowEmpty
+                    placeholder="Ex. 100"
                   />
-                  <p className="text-[11px] text-muted-foreground">
-                    Envoi en une seule fois : la totalité du trajet. Pas d'envoi partiel.
-                  </p>
+                  {remaining != null && camrailQte != null && camrailQte > remaining + 0.01 && (
+                    <p className="text-xs text-destructive">
+                      Dépasse le reste disponible ({remaining.toLocaleString('fr-FR')}).
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -3270,10 +3273,9 @@ export default function Trips() {
                   onClick={() => void handleSendToCamrail()}
                   disabled={
                     isSubmitting ||
-                    sent > 0 ||
-                    !camrailTrip.quantiteChargee ||
-                    camrailTrip.quantiteChargee <= 0 ||
-                    !(camrailWagon.trim() || camrailTrip.numeroWagon?.trim())
+                    !camrailQte ||
+                    camrailQte <= 0 ||
+                    !camrailWagon.trim()
                   }
                 >
                   {isSubmitting ? (
