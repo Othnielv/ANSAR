@@ -76,15 +76,17 @@ export function compareDesc(a: number, b: number): number {
  */
 export function formatDateLocal(dateString: string | undefined | null): string {
   if (!dateString?.trim()) return '';
-  
-  const parts = dateString.split('T')[0].split('-');
-  if (parts.length !== 3) return dateString;
-  
+  const trimmed = dateString.trim();
+  if (trimmed === 'undefined' || trimmed === 'null' || trimmed === 'NaN') return '';
+
+  const parts = trimmed.split('T')[0].split('-');
+  if (parts.length !== 3) return '';
+
   const [year, month, day] = parts;
   const date = new Date(Number(year), Number(month) - 1, Number(day));
-  
-  if (isNaN(date.getTime())) return dateString;
-  
+
+  if (isNaN(date.getTime())) return '';
+
   return date.toLocaleDateString('fr-FR', {
     year: 'numeric',
     month: '2-digit',

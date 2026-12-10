@@ -82,8 +82,11 @@ export function summarizeLoadingAssignments(assignments?: SupplierLoadingAssignm
 }
 
 /** Bons liés au tracteur / remorqueuse / camions du chauffeur (hors annulés / terminés). */
-export function isLoadingFinishedForTripSelection(l: SupplierLoading): boolean {
-  return !isLoadingOpenForSelection(l);
+export function isLoadingFinishedForTripSelection(
+  l: SupplierLoading,
+  keepLoadingId?: string,
+): boolean {
+  return !isLoadingOpenForSelection(l, { keepLoadingId });
 }
 
 export function listLoadingsForTripSelection(params: {
@@ -94,8 +97,10 @@ export function listLoadingsForTripSelection(params: {
   chauffeurId?: string;
   /** Trajets déjà liés à un bon (pour masquer les bons terminés / déjà pris). */
   trips?: { id: string; supplierLoadingId?: string; statut?: string }[];
-  /** Trajet en cours d’édition : son bon reste sélectionnable. */
+  /** Trajet en cours d'édition : son bon reste sélectionnable. */
   currentTripId?: string;
+  /** Bon à garder visible même s'il est "fini" (ex: bon déjà affecté au trajet en édition). */
+  keepLoadingId?: string;
 }): SupplierLoading[] {
   const truckIds = new Set<string>();
   if (params.tracteurId) truckIds.add(params.tracteurId);
@@ -105,7 +110,6 @@ export function listLoadingsForTripSelection(params: {
       if (t.chauffeurId === params.chauffeurId) truckIds.add(t.id);
     }
   }
-  if (truckIds.size === 0) return [];
 
   const usedByOtherTrip = new Set<string>();
   for (const trip of params.trips ?? []) {
@@ -115,13 +119,14 @@ export function listLoadingsForTripSelection(params: {
     usedByOtherTrip.add(trip.supplierLoadingId);
   }
 
-  return params.loadings.filter(
-    (l) =>
-      !isLoadingFinishedForTripSelection(l) &&
-      !!l.camionId &&
-      truckIds.has(l.camionId) &&
-      !usedByOtherTrip.has(l.id),
-  );
+  return params.loadings.filter((l) => {
+    if (isLoadingFinishedForTripSelection(l, params.keepLoadingId)) return false;
+    if (usedByOtherTrip.has(l.id)) return false;
+    // Pendant l'édition, on autorise toujours le bon déjà affecté au trajet, même si camion non choisi.
+    if (params.keepLoadingId && l.id === params.keepLoadingId) return true;
+    if (truckIds.size === 0) return false;
+    return !!l.camionId && truckIds.has(l.camionId);
+  });
 }
 
 export function formatLoadingBonOption(l: SupplierLoading): string {

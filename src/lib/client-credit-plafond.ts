@@ -70,13 +70,41 @@ export function sumEncoursFacturesPourClient(
     .reduce((s, inv) => s + getResteFactureClient(inv), 0);
 }
 
-/** Encours total pour le plafond : registre créances + factures client impayées. */
+/** Mouvement caisse ou OD rattaché à un client (versement ou remise d'espèces). */
+export type ClientMovementLike = {
+  type: 'entree' | 'sortie';
+  montant: number;
+  clientTierId?: string;
+};
+
+/**
+ * Solde net des versements client (entrées) − remises au client (sorties).
+ * Un versement entrée réduit l'encours, une sortie l'augmente.
+ */
+export function sumVersementsClient(
+  clientId: string,
+  movements: ClientMovementLike[],
+): number {
+  let net = 0;
+  for (const m of movements) {
+    if (m.clientTierId !== clientId) continue;
+    const montant = typeof m.montant === 'number' ? m.montant : parseNum(m.montant);
+    if (!Number.isFinite(montant) || montant <= 0) continue;
+    if (m.type === 'entree') net += montant;
+    else if (m.type === 'sortie') net -= montant;
+  }
+  return net;
+}
+
+/** Encours total pour le plafond : registre créances + factures client impayées − versements. */
 export function sumEncoursClientPourPlafond(params: {
   credits: CreditLike[];
   client: { id: string; nom: string };
   invoices?: InvoiceEncoursLike[];
   excludeCreditId?: string;
-}): { total: number; factures: number; credits: number } {
+  /** Mouvements caisse / OD rattachés au client : les entrées réduisent l'encours. */
+  movements?: ClientMovementLike[];
+}): { total: number; factures: number; credits: number; versements: number } {
   const creditsSum = sumEncoursPretsPourClient(
     params.credits,
     params.client,
@@ -85,7 +113,12 @@ export function sumEncoursClientPourPlafond(params: {
   const facturesSum = params.invoices
     ? sumEncoursFacturesPourClient(params.client.id, params.invoices)
     : 0;
-  return { total: creditsSum + facturesSum, factures: facturesSum, credits: creditsSum };
+  const versements = params.movements
+    ? sumVersementsClient(params.client.id, params.movements)
+    : 0;
+  const brut = creditsSum + facturesSum;
+  const net = Math.max(0, brut - versements);
+  return { total: net, factures: facturesSum, credits: creditsSum, versements };
 }
 
 /**
@@ -149,6 +182,6 @@ export function checkPretAccordePlafond(params: {
   if (encours + newCible <= plafond + 0.01) return { ok: true };
   return {
     ok: false,
-    message: `Ce client n'est pas éligible — le plafond d'encours serait dépassé.`,
+    message: `Ce client n'est pas éligible : le plafond d'encours serait dépassé.`,
   };
 }

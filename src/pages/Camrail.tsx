@@ -1,5 +1,5 @@
 /** Registre opérations Camrail : wagons, chargement, livraison, transporteur. */
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useApp, type Truck } from '@/contexts/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmitGuard } from '@/hooks/useSubmitGuard';
@@ -176,7 +176,7 @@ type WagonDisponible = {
   destinataire: string;
 };
 
-type DispatchLine = { destinataire: string; quantite: number | undefined };
+type DispatchLine = { destinataire: string; clientId?: string; quantite: number | undefined };
 
 type FormState = {
   date: string;
@@ -220,6 +220,7 @@ export default function Camrail() {
     createThirdParty,
     updateThirdParty,
     deleteThirdParty,
+    refreshClientOrders,
   } = useApp();
   const { user, canManageFleet } = useAuth();
   const { isSubmitting, withGuard } = useSubmitGuard();
@@ -356,15 +357,26 @@ export default function Camrail() {
 
   const wagonsDisponibles = useMemo<WagonDisponible[]>(() => {
     const wagonTrips = trips.filter((t) => t.numeroWagon?.trim());
-    const dispatchedByWagon = new Map<string, number>();
+    // On compte d'abord par tripId (lien fiable), sinon par wagon (vieux dispatches sans tripId).
+    // Toute op compte dans le "dispatched" du wagon (y compris le placeholder destinataire=CAMRAIL) :
+    // c'est bien de la quantité qui est sortie du chargement du trajet.
+    const dispatchedByTrip = new Map<string, number>();
+    const dispatchedByWagonOrphan = new Map<string, number>();
     for (const op of operations) {
-      const w = op.numeroWagon?.trim();
-      if (w) dispatchedByWagon.set(w, (dispatchedByWagon.get(w) || 0) + (op.quantite || 0));
+      const q = op.quantite || 0;
+      if (op.tripId) {
+        dispatchedByTrip.set(op.tripId, (dispatchedByTrip.get(op.tripId) || 0) + q);
+      } else {
+        const w = op.numeroWagon?.trim();
+        if (w) dispatchedByWagonOrphan.set(w, (dispatchedByWagonOrphan.get(w) || 0) + q);
+      }
     }
     return wagonTrips.map((t) => {
       const wagon = t.numeroWagon!.trim();
       const total = t.quantiteChargee || 0;
-      const dispatched = dispatchedByWagon.get(wagon) || 0;
+      const dispatched =
+        (dispatchedByTrip.get(t.id) || 0) +
+        (dispatchedByWagonOrphan.get(wagon) || 0);
       const truck = trucks.find((tr) => tr.id === t.tracteurId || tr.id === t.remorqueuseId);
       return {
         wagon,
@@ -617,7 +629,7 @@ export default function Camrail() {
   const dispatchLabel = dispatchWagon
     ? `Wagon ${dispatchWagon.wagon}`
     : dispatchSourceOp
-      ? `${dispatchSourceOp.destinataire || 'Opération'} — ${dispatchSourceOp.quantite} sacs`
+      ? `${dispatchSourceOp.destinataire || 'Opération'} · ${dispatchSourceOp.quantite} sacs`
       : '';
 
   const handleMultiDispatch = async () => {
@@ -648,9 +660,11 @@ export default function Camrail() {
               typeProduit: w.typeProduit || undefined,
               referenceAtc: w.atc || undefined,
               destinataire: line.destinataire.trim(),
+              clientId: line.clientId || clients.find((c) => c.nom === line.destinataire.trim())?.id || null,
               dateChargement: w.dateDepart?.split('T')[0] || undefined,
               numeroWagon: w.wagon,
               transporteur: w.transporteur || undefined,
+              tripId: w.tripId || undefined,
               commentaires: `Dispatch wagon ${w.wagon} → ${line.destinataire.trim()}`,
               utilisateur: user?.login || 'system',
             });
@@ -672,6 +686,7 @@ export default function Camrail() {
               typeProduit: op.typeProduit || undefined,
               referenceAtc: op.referenceAtc || undefined,
               destinataire: line.destinataire.trim(),
+              clientId: line.clientId || clients.find((c) => c.nom === line.destinataire.trim())?.id || null,
               dateChargement: op.dateChargement || undefined,
               dateLivraison: op.dateLivraison || undefined,
               numeroWagon: op.numeroWagon || undefined,
@@ -682,6 +697,8 @@ export default function Camrail() {
           }
         }
         await loadAll();
+        // Rafraîchit les commandes client pour que les profils reflètent le dispatch.
+        try { await refreshClientOrders(); } catch (_) {}
         setDispatchDialogOpen(false);
         setDispatchWagon(null);
         setDispatchSourceOp(null);
@@ -749,6 +766,7 @@ export default function Camrail() {
           ? null
           : Number(form.atComplement),
       destinataire: form.destinataire.trim() || undefined,
+      clientId: destinataireClient?.id || null,
       dateChargement: form.dateChargement.trim() || null,
       dateLivraison: form.dateLivraison.trim() || null,
       numeroWagon: form.numeroWagon.trim() || undefined,
@@ -767,6 +785,7 @@ export default function Camrail() {
           toast.success('Opération enregistrée.');
         }
         await loadAll();
+        try { await refreshClientOrders(); } catch (_) {}
         setDialogOpen(false);
         resetForm();
       } catch (err) {
@@ -780,6 +799,7 @@ export default function Camrail() {
     try {
       await deleteCamrailOperation(id);
       await loadAll();
+      try { await refreshClientOrders(); } catch (_) {}
       toast.success('Opération supprimée.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur suppression.');
@@ -1377,45 +1397,80 @@ export default function Camrail() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {wagonsDisponibles.map((w) => (
-                    <TableRow key={w.tripId}>
-                      <TableCell className="font-mono font-semibold">{w.wagon}</TableCell>
-                      <TableCell>{w.atc || '—'}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {w.origine} <ArrowRight className="inline h-3 w-3" /> {w.destination}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {w.quantiteTotal.toLocaleString('fr-FR')}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {w.quantiteDispatchee.toLocaleString('fr-FR')}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums font-semibold">
-                        {w.quantiteRestante > 0 ? (
-                          <span className="text-green-600 dark:text-green-400">
-                            {w.quantiteRestante.toLocaleString('fr-FR')}
-                          </span>
-                        ) : (
-                          <Badge variant="secondary" className="text-xs">Complet</Badge>
-                        )}
-                      </TableCell>
-                      {canManageFleet && (
-                        <TableCell className="text-center">
-                          {w.quantiteRestante > 0 ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => dispatchFromWagon(w)}
-                            >
-                              Dispatcher
-                            </Button>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                  {wagonsDisponibles.map((w) => {
+                    // Détail des dispatches de ce wagon/trajet, groupés par destinataire.
+                    const perClient = new Map<string, number>();
+                    for (const op of operations) {
+                      const matchTrip = op.tripId && op.tripId === w.tripId;
+                      const matchWagon = !op.tripId && op.numeroWagon?.trim() === w.wagon;
+                      if (!matchTrip && !matchWagon) continue;
+                      const key = (op.destinataire || '—').trim();
+                      perClient.set(key, (perClient.get(key) || 0) + (op.quantite || 0));
+                    }
+                    const perClientRows = Array.from(perClient.entries()).sort((a, b) =>
+                      frCollator.compare(a[0], b[0]),
+                    );
+                    return (
+                      <Fragment key={w.tripId}>
+                        <TableRow>
+                          <TableCell className="font-mono font-semibold">{w.wagon}</TableCell>
+                          <TableCell>{w.atc || '—'}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {w.origine} <ArrowRight className="inline h-3 w-3" /> {w.destination}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {w.quantiteTotal.toLocaleString('fr-FR')}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {w.quantiteDispatchee.toLocaleString('fr-FR')}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums font-semibold">
+                            {w.quantiteRestante > 0 ? (
+                              <span className="text-green-600 dark:text-green-400">
+                                {w.quantiteRestante.toLocaleString('fr-FR')}
+                              </span>
+                            ) : (
+                              <Badge variant="secondary" className="text-xs">Complet</Badge>
+                            )}
+                          </TableCell>
+                          {canManageFleet && (
+                            <TableCell className="text-center">
+                              {w.quantiteRestante > 0 ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => dispatchFromWagon(w)}
+                                >
+                                  Dispatcher
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">—</span>
+                              )}
+                            </TableCell>
                           )}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
+                        </TableRow>
+                        {perClientRows.length > 0 && (
+                          <TableRow className="hover:bg-transparent">
+                            <TableCell
+                              colSpan={canManageFleet ? 7 : 6}
+                              className="py-1 pl-10 text-[11px] text-muted-foreground"
+                            >
+                              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                                {perClientRows.map(([nom, qty]) => (
+                                  <span key={nom}>
+                                    · {nom} :{' '}
+                                    <span className="font-medium text-foreground/80 tabular-nums">
+                                      {qty.toLocaleString('fr-FR')}
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Fragment>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
@@ -1428,7 +1483,7 @@ export default function Camrail() {
         <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Dispatcher — {dispatchLabel}
+              Dispatcher · {dispatchLabel}
             </DialogTitle>
           </DialogHeader>
           {(dispatchWagon || dispatchSourceOp) && (
@@ -1490,12 +1545,12 @@ export default function Camrail() {
                       {idx === 0 && <Label className="text-xs text-muted-foreground">Client / Destinataire</Label>}
                       <ThirdPartyPicker
                         options={clients}
-                        value={clients.find((c) => c.nom === line.destinataire)?.id ?? ''}
+                        value={line.clientId || (clients.find((c) => c.nom === line.destinataire)?.id ?? '')}
                         onValueChange={(id) => {
                           const tp = clients.find((c) => c.id === id);
                           setDispatchLines((prev) =>
                             prev.map((l, i) =>
-                              i === idx ? { ...l, destinataire: tp?.nom ?? '' } : l,
+                              i === idx ? { ...l, destinataire: tp?.nom ?? '', clientId: tp?.id } : l,
                             ),
                           );
                         }}

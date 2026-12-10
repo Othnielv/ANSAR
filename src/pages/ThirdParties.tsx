@@ -10,7 +10,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Trash2, Edit, Building2, Users, Truck, Search, Filter, X, FileDown, FileText, Loader2, UserCircle2, PanelRight, CreditCard, Briefcase, ClipboardList } from 'lucide-react';
+import { Plus, Trash2, Edit, Building2, Users, Truck, Search, Filter, X, FileDown, FileText, Loader2, UserCircle2, PanelRight, CreditCard, Briefcase, ClipboardList, ChevronDown, ChevronUp } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { toast } from 'sonner';
 import PageHeader from '@/components/PageHeader';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,8 +35,9 @@ import {
   isRemoteCaisse,
   refreshCaisseFromApi,
 } from '@/lib/caisse-local';
+import { getOperationsDiverses, refreshOdFromApi } from '@/lib/operations-diverses';
 import type { CreditLike } from '@/lib/client-credit-plafond';
-import { sumEncoursClientPourPlafond } from '@/lib/client-credit-plafond';
+import { sumEncoursClientPourPlafond, sumVersementsClient } from '@/lib/client-credit-plafond';
 import {
   createClientInitialBalance,
   getClientInitialBalanceMontant,
@@ -149,10 +151,40 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
   const [clientFilterContact, setClientFilterContact] = useState<ClientContactFilter>('all');
   const [clientAdvancedFilters, setClientAdvancedFilters] =
     useState<ClientFilterState>(EMPTY_CLIENT_FILTERS);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [detailClient, setDetailClient] = useState<ThirdParty | null>(null);
   const [walkInClientOpen, setWalkInClientOpen] = useState(false);
   const [creditsForPlafondSheet, setCreditsForPlafondSheet] = useState<CreditLike[]>([]);
   const [detailSoldeInitial, setDetailSoldeInitial] = useState<number | null>(null);
+  const [movementsForEncours, setMovementsForEncours] = useState<
+    { type: 'entree' | 'sortie'; montant: number; clientTierId?: string }[]
+  >([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      const caisse = getCaisseTransactions().map((t) => ({
+        type: t.type,
+        montant: t.montant,
+        clientTierId: t.clientTierId,
+      }));
+      const od = getOperationsDiverses().map((o) => ({
+        type: o.type,
+        montant: o.montant,
+        clientTierId: o.clientTierId,
+      }));
+      if (!cancelled) setMovementsForEncours([...caisse, ...od]);
+    };
+    load();
+    if (isRemoteCaisse()) {
+      Promise.all([refreshCaisseFromApi(), refreshOdFromApi()])
+        .then(load)
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [detailClient?.id]);
 
   const [formData, setFormData] = useState({
     nom: '',
@@ -302,7 +334,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
           toast.success(
             (isClientsScope
               ? clientListFiltersActive
-                ? "Client ajouté. Si la fiche n'apparaît pas, les filtres actifs peuvent la masquer — cliquez sur « Réinitialiser »."
+                ? "Client ajouté. Si la fiche n'apparaît pas, les filtres actifs peuvent la masquer · cliquez sur « Réinitialiser »."
                 : 'Client ajouté avec succès'
               : 'Tier ajouté avec succès') + detteMsg,
           );
@@ -408,6 +440,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
           credits: creditsForPlafondSheet,
           clientOrders,
           clientDeliveries,
+          movements: movementsForEncours,
         })
       ) {
         return false;
@@ -566,14 +599,15 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
 
   const encoursFicheClient = useMemo(() => {
     if (!detailClient || detailClient.type !== 'client') {
-      return { total: 0, factures: 0, credits: 0 };
+      return { total: 0, factures: 0, credits: 0, versements: 0 };
     }
     return sumEncoursClientPourPlafond({
       credits: creditsForPlafondSheet,
       client: { id: detailClient.id, nom: detailClient.nom },
       invoices,
+      movements: movementsForEncours,
     });
-  }, [detailClient, creditsForPlafondSheet, invoices]);
+  }, [detailClient, creditsForPlafondSheet, invoices, movementsForEncours]);
 
   const listSortOptions = useMemo(
     () => (isClientsScope ? [...CLIENT_SORT_OPTIONS] : [...THIRD_SORT_OPTIONS]),
@@ -664,12 +698,17 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
     const soldeInitialByClientId = await buildSoldeInitialMap(clients);
     if (isRemoteCaisse()) {
       try {
-        await refreshCaisseFromApi();
+        await Promise.all([refreshCaisseFromApi(), refreshOdFromApi()]);
       } catch {
         /* la caisse peut être indisponible : on exporte sans les versements */
       }
     }
     const caisseTransactions = getCaisseTransactions();
+    const operationsDiverses = getOperationsDiverses().map((o) => ({
+      type: o.type,
+      montant: o.montant,
+      clientTierId: o.clientTierId,
+    }));
     return {
       clients,
       clientOrders,
@@ -681,6 +720,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       credits,
       soldeInitialByClientId,
       caisseTransactions,
+      operationsDiverses,
       filtersDescription: getFiltersDescription(),
     };
   };
@@ -693,12 +733,17 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
     const soldeInitialByClientId = await buildSoldeInitialMap([client]);
     if (isRemoteCaisse()) {
       try {
-        await refreshCaisseFromApi();
+        await Promise.all([refreshCaisseFromApi(), refreshOdFromApi()]);
       } catch {
         /* caisse indisponible : export sans versements */
       }
     }
     const caisseTransactions = getCaisseTransactions();
+    const operationsDiverses = getOperationsDiverses().map((o) => ({
+      type: o.type,
+      montant: o.montant,
+      clientTierId: o.clientTierId,
+    }));
     const slug =
       client.nom
         .normalize('NFD')
@@ -717,6 +762,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       credits,
       soldeInitialByClientId,
       caisseTransactions,
+      operationsDiverses,
       filtersDescription: `Client : ${client.nom}`,
       fileNamePrefix: `client_${slug}`,
     };
@@ -742,7 +788,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
           icon: EMOJI.liste,
         },
       ]);
-      toast.success(`Export PDF de ${client.nom} généré — utilisez « Enregistrer en PDF »`);
+      toast.success(`Export PDF de ${client.nom} généré · utilisez « Enregistrer en PDF »`);
     });
   };
 
@@ -782,7 +828,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
           { label: 'Clients exportés', value: ctx.clients.length, style: 'positive', icon: '👥' },
           { label: 'Clients avec commandes', value: clientsWithOrders, style: 'neutral', icon: EMOJI.liste },
         ]);
-        toast.success('Export PDF détaillé généré — utilisez « Enregistrer en PDF » dans la fenêtre d’impression');
+        toast.success("Export PDF détaillé généré · utilisez « Enregistrer en PDF » dans la fenêtre d’impression");
       });
       return;
     }
@@ -1120,7 +1166,7 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                           });
                         }
                       }}
-                      placeholder="Ex. 500 000 — vide si aucune dette"
+                      placeholder="Ex. 500 000 · vide si aucune dette"
                     />
                   </div>
                 )}
@@ -1451,6 +1497,28 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
             </div>
 
             {isClientsScope && (
+              <Collapsible open={showAdvancedFilters} onOpenChange={setShowAdvancedFilters}>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs text-muted-foreground hover:text-foreground w-full justify-start px-0"
+                  >
+                    {showAdvancedFilters ? (
+                      <ChevronUp className="h-3 w-3 mr-1" />
+                    ) : (
+                      <ChevronDown className="h-3 w-3 mr-1" />
+                    )}
+                    Filtres avancés
+                    {anyClientFilterActive && (
+                      <Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">
+                        actifs
+                      </Badge>
+                    )}
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 pt-2 border-t border-dashed">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground mb-2">Plafond encours (fiche)</Label>
@@ -1522,7 +1590,6 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
               </div>
             )}
 
-            {isClientsScope && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-2 border-t border-dashed">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground mb-2">Sexe</Label>
@@ -1696,6 +1763,8 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                   </Select>
                 </div>
               </div>
+                </CollapsibleContent>
+              </Collapsible>
             )}
           </div>
         </CardContent>
@@ -1778,12 +1847,13 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                       <div className="flex items-center gap-2 mb-2">
                         <CardTitle className="text-lg">{thirdParty.nom}</CardTitle>
                       </div>
+                      <div className="flex flex-wrap items-center gap-1">
                       <Badge className={getTypeColor(thirdParty.type)}>
                         <span className="mr-1">{getTypeIcon(thirdParty.type)}</span>
                         {getTypeLabel(thirdParty.type)}
                       </Badge>
                       {thirdParty.type === 'client' && (
-                        <div className="flex flex-wrap gap-1 mt-2">
+                        <>
                           {thirdParty.sexe && (
                             <Badge variant="outline" className="text-xs">
                               {formatClientSexeFr(thirdParty.sexe)}
@@ -1805,20 +1875,34 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                             </Badge>
                           )}
                           {(() => {
-                            const enc = getEncoursClient(
-                              thirdParty,
+                            const detail = sumEncoursClientPourPlafond({
+                              credits: creditsForPlafondSheet,
+                              client: { id: thirdParty.id, nom: thirdParty.nom },
                               invoices,
-                              creditsForPlafondSheet,
-                            );
-                            if (enc <= 0.01) return null;
+                              movements: movementsForEncours,
+                            });
+                            // Solde net = versements − (factures + crédits consommés)
+                            const soldeNet =
+                              detail.versements - (detail.factures + detail.credits);
+                            if (Math.abs(soldeNet) < 0.5) return null;
+                            const positif = soldeNet > 0;
                             return (
-                              <Badge variant="secondary" className="text-xs">
-                                Encours {formatFcfa(Math.round(enc))}
+                              <Badge
+                                variant="outline"
+                                className={
+                                  positif
+                                    ? 'text-xs border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900'
+                                    : 'text-xs border-red-300 bg-red-50 text-red-800 dark:bg-red-950/30 dark:text-red-200 dark:border-red-900'
+                                }
+                              >
+                                Solde {positif ? '+' : '−'}
+                                {formatFcfa(Math.round(Math.abs(soldeNet)))}
                               </Badge>
                             );
                           })()}
-                        </div>
+                        </>
                       )}
+                      </div>
                       {thirdParty.type === 'proprietaire' && trucksCount > 0 && (
                         <Badge variant="outline" className="ml-2">
                           {trucksCount} camion{trucksCount > 1 ? 's' : ''}
@@ -2050,6 +2134,12 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                                 {formatFcfa(Math.round(encoursFicheClient.credits))}
                               </>
                             )}
+                          </p>
+                        )}
+                        {encoursFicheClient.versements > 0 && (
+                          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                            − Versements caisse / OD :{' '}
+                            {formatFcfa(Math.round(encoursFicheClient.versements))}
                           </p>
                         )}
                         <p>

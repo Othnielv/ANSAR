@@ -137,13 +137,9 @@ export async function createCamrailOperation(
   payload: CamrailOperationPayload,
 ): Promise<CamrailOperation> {
   if (_useApi && isRemoteCamrailOperations()) {
-    try {
-      const row = await camrailOperationsApi.create(payload);
-      await refreshCamrailOperationsFromApi();
-      return normalizeCamrailOperation(row as Record<string, unknown>);
-    } catch {
-      _useApi = false;
-    }
+    const row = await camrailOperationsApi.create(payload);
+    await refreshCamrailOperationsFromApi();
+    return normalizeCamrailOperation(row as Record<string, unknown>);
   }
 
   const created: CamrailOperation = {
@@ -180,13 +176,9 @@ export async function updateCamrailOperation(
   payload: Partial<CamrailOperationPayload>,
 ): Promise<CamrailOperation> {
   if (_useApi && isRemoteCamrailOperations()) {
-    try {
-      const row = await camrailOperationsApi.update(id, payload);
-      await refreshCamrailOperationsFromApi();
-      return normalizeCamrailOperation(row as Record<string, unknown>);
-    } catch {
-      _useApi = false;
-    }
+    const row = await camrailOperationsApi.update(id, payload);
+    await refreshCamrailOperationsFromApi();
+    return normalizeCamrailOperation(row as Record<string, unknown>);
   }
 
   const local = loadLocalOperations();
@@ -261,13 +253,9 @@ export async function updateCamrailOperation(
 
 export async function deleteCamrailOperation(id: string): Promise<void> {
   if (_useApi && isRemoteCamrailOperations()) {
-    try {
-      await camrailOperationsApi.delete(id);
-      await refreshCamrailOperationsFromApi();
-      return;
-    } catch {
-      _useApi = false;
-    }
+    await camrailOperationsApi.delete(id);
+    await refreshCamrailOperationsFromApi();
+    return;
   }
 
   const next = loadLocalOperations().filter((m) => m.id !== id);

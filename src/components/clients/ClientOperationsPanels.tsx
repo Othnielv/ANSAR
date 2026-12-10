@@ -25,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Plus, Edit, Trash2, ClipboardList, Truck, Loader2, FileText } from 'lucide-react';
+import { Plus, Edit, Trash2, ClipboardList, Truck, Loader2, FileText, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   computeLineAmount,
@@ -84,6 +84,8 @@ import {
 } from '@/lib/client-initial-balance';
 import { linkDriverTruckSelection } from '@/lib/driver-truck-link';
 import { truckMissionLabel } from '@/lib/trip-mission-context';
+import { getCaisseTransactions, isRemoteCaisse, refreshCaisseFromApi } from '@/lib/caisse-local';
+import { getOperationsDiverses, refreshOdFromApi } from '@/lib/operations-diverses';
 
 function formatFcfa(n: number): string {
   return `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
@@ -156,6 +158,58 @@ export function ClientOperationsPanels({
         (a.dateLivraison ?? a.datePrevue ?? '').localeCompare(b.dateLivraison ?? b.datePrevue ?? ''),
       );
   }, [clientDeliveries, orders, clientId, isWalkIn]);
+
+  type ClientMovement = {
+    id: string;
+    source: 'caisse' | 'od';
+    type: 'entree' | 'sortie';
+    montant: number;
+    date: string;
+    description: string;
+    modePaiement?: string;
+  };
+
+  const [clientMovements, setClientMovements] = useState<ClientMovement[]>([]);
+
+  useEffect(() => {
+    if (!clientId || isWalkIn) {
+      setClientMovements([]);
+      return;
+    }
+    let cancelled = false;
+    const load = () => {
+      const caisseTxs = getCaisseTransactions()
+        .filter((t) => t.clientTierId === clientId)
+        .map((t): ClientMovement => ({
+          id: t.id,
+          source: 'caisse',
+          type: t.type,
+          montant: t.montant,
+          date: t.date,
+          description: t.description,
+          modePaiement: t.modePaiement,
+        }));
+      const odTxs = getOperationsDiverses()
+        .filter((o) => o.clientTierId === clientId)
+        .map((o): ClientMovement => ({
+          id: o.id,
+          source: 'od',
+          type: o.type,
+          montant: o.montant,
+          date: o.date,
+          description: o.description,
+          modePaiement: o.modePaiement,
+        }));
+      if (!cancelled) setClientMovements([...caisseTxs, ...odTxs].sort((a, b) => b.date.localeCompare(a.date)));
+    };
+    load();
+    if (isRemoteCaisse()) {
+      Promise.all([refreshCaisseFromApi(), refreshOdFromApi()])
+        .then(load)
+        .catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, [clientId, isWalkIn]);
 
   const fournisseurs = useMemo(
     () =>
@@ -682,7 +736,7 @@ export function ClientOperationsPanels({
           }
           toast.success(
             payload.statut === 'livree'
-              ? 'Commande marquée livrée — retirée des commandes actives'
+              ? 'Commande marquée livrée · retirée des commandes actives'
               : 'Commande mise à jour',
           );
         } else {
@@ -715,16 +769,16 @@ export function ClientOperationsPanels({
             const payMsg =
               payment && payment.montantPaye > 0
                 ? payment.statut === 'payee'
-                  ? ' — facture soldée'
-                  : ` — acompte ${payment.montantPaye.toLocaleString('fr-FR')} FCFA`
+                  ? ' · facture soldée'
+                  : ` · acompte ${payment.montantPaye.toLocaleString('fr-FR')} FCFA`
                 : '';
             toast.success(`Commande enregistrée et liée au bon fournisseur${payMsg}`);
           } else {
             const payMsg =
               payment && payment.montantPaye > 0
                 ? payment.statut === 'payee'
-                  ? ' — facture soldée'
-                  : ` — acompte ${payment.montantPaye.toLocaleString('fr-FR')} FCFA`
+                  ? ' · facture soldée'
+                  : ` · acompte ${payment.montantPaye.toLocaleString('fr-FR')} FCFA`
                 : '';
             toast.success(`Commande enregistrée${payMsg}`);
           }
@@ -834,14 +888,14 @@ export function ClientOperationsPanels({
           await updateClientDelivery(editingDelivery.id, payload);
           toast.success(
             payload.statut === 'livree'
-              ? 'Livraison effectuée — commande passée en livrée et retirée des actives si toutes les livraisons sont faites'
+              ? 'Livraison effectuée · commande passée en livrée et retirée des actives si toutes les livraisons sont faites'
               : 'Livraison mise à jour',
           );
         } else {
           await createClientDelivery(payload);
           toast.success(
             payload.statut === 'livree'
-              ? 'Livraison effectuée — commande mise à jour'
+              ? 'Livraison effectuée · commande mise à jour'
               : 'Livraison planifiée',
           );
         }
@@ -868,7 +922,7 @@ export function ClientOperationsPanels({
         </div>
         {activeOrders.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aucune commande active — enregistrez la demande du donneur d’ordre (produit, quantité, destination).
+            Aucune commande active · enregistrez la demande du donneur d’ordre (produit, quantité, destination).
           </p>
         ) : (
           <ul className="space-y-2 max-h-52 overflow-y-auto pr-1">
@@ -920,6 +974,16 @@ export function ClientOperationsPanels({
                       {linkedLoading.fournisseurNom
                         ? ` (${linkedLoading.fournisseurNom})`
                         : ''}
+                    </Link>
+                  )}
+                  {!linkedLoading && o.notes?.startsWith('@@camrail:') && (
+                    <Link
+                      to="/camrail"
+                      className="inline-flex items-center gap-1 text-xs text-blue-700 dark:text-blue-400 hover:underline mt-0.5"
+                    >
+                      Camrail
+                      {o.reference ? ` · ATC: ${o.reference}` : ''}
+                      {o.destination ? ` · ${o.destination}` : ''}
                     </Link>
                   )}
                   {invoiceForOrder(o) && (
@@ -979,7 +1043,7 @@ export function ClientOperationsPanels({
         {closedOrders.length > 0 && (
           <details className="mt-3 rounded-lg border border-dashed bg-muted/20">
             <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium text-muted-foreground">
-              Historique — livrées / annulées ({closedOrders.length})
+              Historique · livrées / annulées ({closedOrders.length})
             </summary>
             <ul className="space-y-2 max-h-40 overflow-y-auto px-2 pb-2">
               {closedOrders.map((o) => (
@@ -1041,7 +1105,7 @@ export function ClientOperationsPanels({
         </div>
         {deliveries.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aucune livraison planifiée — rattachez chaque enlèvement / livraison à une commande.
+            Aucune livraison planifiée · rattachez chaque enlèvement / livraison à une commande.
           </p>
         ) : (
           <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -1090,7 +1154,7 @@ export function ClientOperationsPanels({
                       {d.statut === 'livree' &&
                       d.montantTransport != null &&
                       d.montantTransport > 0
-                        ? `Transport inclus — facture ${invoiceForDelivery(d)!.numero}`
+                        ? `Transport inclus · facture ${invoiceForDelivery(d)!.numero}`
                         : `Facture commande ${invoiceForDelivery(d)!.numero}`}
                     </Link>
                   )}
@@ -1132,6 +1196,47 @@ export function ClientOperationsPanels({
           </ul>
         )}
       </section>
+
+      {!isWalkIn && clientId && (
+        <section>
+          <h3 className="text-sm font-semibold flex items-center gap-2 mb-2">
+            <Wallet className="h-4 w-4 text-blue-600" />
+            Versements / Mouvements ({clientMovements.length})
+          </h3>
+          {clientMovements.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Aucun versement enregistré en caisse ou opérations diverses pour ce client.
+            </p>
+          ) : (
+          <>
+          <ul className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            {clientMovements.map((m) => (
+              <li key={`${m.source}-${m.id}`} className="rounded-lg border px-2.5 py-2 text-sm flex justify-between items-start gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{m.description || '(sans description)'}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(m.date).toLocaleDateString('fr-FR')}
+                    {' · '}
+                    {m.source === 'caisse' ? 'Caisse' : 'Op. Diverses'}
+                    {m.modePaiement ? ` · ${m.modePaiement}` : ''}
+                  </p>
+                </div>
+                <span className={`shrink-0 font-semibold tabular-nums ${m.type === 'entree' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {m.type === 'entree' ? '+' : '−'}
+                  {m.montant.toLocaleString('fr-FR')} F
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground mt-2">
+            Total versements : {formatFcfa(clientMovements.filter((m) => m.type === 'entree').reduce((s, m) => s + m.montant, 0))}
+            {' · '}
+            Total sorties : {formatFcfa(clientMovements.filter((m) => m.type === 'sortie').reduce((s, m) => s + m.montant, 0))}
+          </p>
+          </>
+          )}
+        </section>
+      )}
 
       <Dialog open={orderDialogOpen} onOpenChange={setOrderDialogOpen}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
@@ -1201,7 +1306,7 @@ export function ClientOperationsPanels({
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Aucun — saisie libre" />
+                    <SelectValue placeholder="Aucun · saisie libre" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_none">— Aucun bon —</SelectItem>
@@ -2004,7 +2109,7 @@ export function ClientOperationsPanels({
                       value={deliveryForm.montantTransport}
                       onChange={(v) => setDeliveryForm((p) => ({ ...p, montantTransport: v }))}
                     />
-                    <p className="text-[11px] text-muted-foreground">Facultatif — inclus sur la FAC-CMD si renseigné et livraison effectuée.</p>                  </div>
+                    <p className="text-[11px] text-muted-foreground">Facultatif · inclus sur la FAC-CMD si renseigné et livraison effectuée.</p>                  </div>
                 </>
               )}
             </div>
@@ -2018,7 +2123,7 @@ export function ClientOperationsPanels({
                     value={deliveryForm.montantTransport}
                     onChange={(v) => setDeliveryForm((p) => ({ ...p, montantTransport: v }))}
                   />
-                  <p className="text-[11px] text-muted-foreground">Facultatif — inclus sur la FAC-CMD si renseigné et livraison effectuée.</p>
+                  <p className="text-[11px] text-muted-foreground">Facultatif · inclus sur la FAC-CMD si renseigné et livraison effectuée.</p>
                 </div>
               )}
             </>

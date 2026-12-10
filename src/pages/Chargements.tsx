@@ -191,6 +191,7 @@ export default function Chargements() {
   const [form, setForm] = useState<LoadingFormState>(emptyForm);
 
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignDate, setAssignDate] = useState('');
   const [assignLoading, setAssignLoading] = useState<SupplierLoading | null>(null);
   const [assignClients, setAssignClients] = useState<{ clientId: string; qty: number | undefined }[]>([]);
 
@@ -541,7 +542,7 @@ export default function Chargements() {
                 statut: 'confirmee',
                 dateCommande: form.dateChargement,
                 notes: form.numeroBon
-                  ? `Affectation directe — bon ${form.numeroBon.trim()}`
+                  ? `Affectation directe · bon ${form.numeroBon.trim()}`
                   : 'Affectation directe à la création du bon',
               });
               createdOrderIds.push(order.id);
@@ -635,6 +636,8 @@ export default function Chargements() {
       }))
       .filter((a) => a.clientId);
     setAssignClients(existing.length > 0 ? existing : []);
+    // Par défaut : date d'affectation = date de chargement du bon (date de création).
+    setAssignDate((l.dateChargement || '').split('T')[0] || todayIso());
     setAssignDialogOpen(true);
   };
 
@@ -707,9 +710,9 @@ export default function Chargements() {
               quantite: ac.qty,
               unite: assignLoading.unite,
               statut: 'confirmee',
-              dateCommande: todayIso(),
+              dateCommande: assignDate || (assignLoading.dateChargement || '').split('T')[0] || todayIso(),
               notes: assignLoading.numeroBon
-                ? `Affectation — bon ${assignLoading.numeroBon.trim()}`
+                ? `Affectation · bon ${assignLoading.numeroBon.trim()}`
                 : 'Affectation bon fournisseur',
             });
             createdOrderIds.push(order.id);
@@ -1017,7 +1020,7 @@ export default function Chargements() {
       rows: sortedLoadings,
       buildDetailBlocks: buildLoadingDetailBlocks,
       getDetailHeading: (l) =>
-        `${l.numeroBon?.trim() || l.designation} — ${l.fournisseurNom ?? 'Fournisseur'}`,
+        `${l.numeroBon?.trim() || l.designation} · ${l.fournisseurNom ?? 'Fournisseur'}`,
     });
     toast.success('Export Excel généré');
   };
@@ -1043,9 +1046,9 @@ export default function Chargements() {
       rows: sortedLoadings,
       buildDetailBlocks: buildLoadingDetailBlocks,
       getDetailHeading: (l) =>
-        `${l.numeroBon?.trim() || l.designation} — ${l.fournisseurNom ?? ''}`,
+        `${l.numeroBon?.trim() || l.designation} · ${l.fournisseurNom ?? ''}`,
     });
-    toast.success(`Export PDF — enregistrez via la fenêtre d'impression`);
+    toast.success(`Export PDF · enregistrez via la fenêtre d'impression`);
   };
 
   const handlePrintBonReceipt = (l: SupplierLoading) => {
@@ -1062,7 +1065,7 @@ export default function Chargements() {
           resolveClientName: (id) => clientsById.get(id),
         }),
       });
-      toast.success('Reçu ouvert — Imprimer / Enregistrer en PDF');
+      toast.success('Reçu ouvert · Imprimer / Enregistrer en PDF');
     } catch (error) {
       console.error('Erreur impression bon:', error);
       toast.error('Impossible de générer le reçu');
@@ -1907,7 +1910,7 @@ export default function Chargements() {
             <DialogTitle>
               Lier un camion
               {truckLinkLoading
-                ? ` — ${truckLinkLoading.numeroBon?.trim() || truckLinkLoading.designation}`
+                ? ` · ${truckLinkLoading.numeroBon?.trim() || truckLinkLoading.designation}`
                 : ''}
             </DialogTitle>
           </DialogHeader>
@@ -1978,7 +1981,7 @@ export default function Chargements() {
       <Dialog open={assignDialogOpen} onOpenChange={setAssignDialogOpen}>
         <DialogContent className="w-[95vw] max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Affecter — {assignLoading?.designation}</DialogTitle>
+            <DialogTitle>Affecter · {assignLoading?.designation}</DialogTitle>
           </DialogHeader>
           {assignLoading && (
             <div className="space-y-4">
@@ -1999,6 +2002,25 @@ export default function Chargements() {
                     )}
                   </>
                 )}
+              </div>
+              <div>
+                <Label htmlFor="assign-date" className="text-xs">
+                  Date d'affectation du bon
+                </Label>
+                <Input
+                  id="assign-date"
+                  type="date"
+                  value={assignDate}
+                  onChange={(e) => setAssignDate(e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Par défaut : date de chargement du bon
+                  {assignLoading.dateChargement
+                    ? ` (${(assignLoading.dateChargement || '').split('T')[0]})`
+                    : ''}
+                  .
+                </p>
               </div>
               <div>
                 <ThirdPartyPicker
@@ -2065,7 +2087,7 @@ export default function Chargements() {
       <Dialog open={reassignDialogOpen} onOpenChange={setReassignDialogOpen}>
         <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Réaffecter le bon — {reassignLoading?.designation}</DialogTitle>
+            <DialogTitle>Réaffecter le bon · {reassignLoading?.designation}</DialogTitle>
           </DialogHeader>
           {reassignLoading && (
             <div className="space-y-4">
