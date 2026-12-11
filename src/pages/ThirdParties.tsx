@@ -1588,7 +1588,6 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
                   </Select>
                 </div>
               </div>
-            )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-2 border-t border-dashed">
                 <div>
