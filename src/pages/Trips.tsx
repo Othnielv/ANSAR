@@ -1077,13 +1077,15 @@ export default function Trips() {
     camrailOpsForTrip(tripId).reduce((s, op) => s + op.quantite, 0);
 
   const openCamrailDialog = (trip: Trip) => {
-    // All-or-nothing: on envoie TOUTE la quantité chargée du trajet, en une seule fois.
+    const sent = camrailQteSentForTrip(trip.id);
+    const remaining =
+      trip.quantiteChargee != null && trip.quantiteChargee > 0
+        ? Math.max(0, trip.quantiteChargee - sent)
+        : undefined;
     setCamrailTrip(trip);
-    setCamrailQte(
-      trip.quantiteChargee != null && trip.quantiteChargee > 0 ? trip.quantiteChargee : undefined,
-    );
+    setCamrailQte(remaining);
     setCamrailDestinataire('CAMRAIL');
-    setCamrailWagon(trip.numeroWagon || '');
+    setCamrailWagon('');
     setCamrailDate(new Date().toISOString().split('T')[0]);
     setCamrailTransporteur(trip.transporteur || '');
     setCamrailDialogOpen(true);
@@ -1136,9 +1138,16 @@ export default function Trips() {
         });
         const refreshed = await refreshCamrailOperationsFromApi();
         setCamrailOperations(refreshed);
-        setCamrailDialogOpen(false);
-        setCamrailTrip(null);
-        toast.success('Quantité envoyée à Camrail avec succès.');
+        const newSent = refreshed
+          .filter((op) => op.tripId === camrailTrip.id)
+          .reduce((s, op) => s + op.quantite, 0);
+        const newRemaining =
+          camrailTrip.quantiteChargee != null && camrailTrip.quantiteChargee > 0
+            ? Math.max(0, camrailTrip.quantiteChargee - newSent)
+            : undefined;
+        setCamrailWagon('');
+        setCamrailQte(newRemaining && newRemaining > 0 ? newRemaining : undefined);
+        toast.success(`Wagon ${camrailWagon.trim()} dispatché. ${newRemaining != null ? `Reste : ${newRemaining.toLocaleString('fr-FR')}` : ''}`);
       } catch (err) {
         toast.error(
           err instanceof Error ? err.message : "Erreur lors de l'envoi à Camrail.",
@@ -3146,7 +3155,7 @@ export default function Trips() {
               Envoyer à Camrail
             </DialogTitle>
             <DialogDescription>
-              Attribuer une quantité de ce trajet vers le registre Camrail.
+              Dispatcher la cargaison vers un ou plusieurs wagons Camrail.
             </DialogDescription>
           </DialogHeader>
           {camrailTrip && (() => {
@@ -3268,49 +3277,59 @@ export default function Trips() {
                   />
                 </div>
 
-                <Button
-                  className="w-full"
-                  onClick={() => void handleSendToCamrail()}
-                  disabled={
-                    isSubmitting ||
-                    !camrailQte ||
-                    camrailQte <= 0 ||
-                    !camrailWagon.trim()
-                  }
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Envoi en cours…
-                    </>
-                  ) : (
-                    <>
-                      <Train className="mr-2 h-4 w-4" />
-                      Envoyer à Camrail
-                    </>
+                <div className="flex gap-2">
+                  <Button
+                    className="flex-1"
+                    onClick={() => void handleSendToCamrail()}
+                    disabled={
+                      isSubmitting ||
+                      !camrailQte ||
+                      camrailQte <= 0 ||
+                      !camrailWagon.trim()
+                    }
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Envoi en cours…
+                      </>
+                    ) : (
+                      <>
+                        <Train className="mr-2 h-4 w-4" />
+                        Dispatcher ce wagon
+                      </>
+                    )}
+                  </Button>
+                  {opsForTrip.length > 0 && (
+                    <Button
+                      variant="outline"
+                      onClick={() => { setCamrailDialogOpen(false); setCamrailTrip(null); }}
+                    >
+                      Fermer
+                    </Button>
                   )}
-                </Button>
+                </div>
 
                 {opsForTrip.length > 0 && (
                   <div className="mt-4">
-                    <h4 className="text-sm font-semibold mb-2">Historique envois Camrail</h4>
+                    <h4 className="text-sm font-semibold mb-2">Wagons dispatchés ({opsForTrip.length})</h4>
                     <Table className="min-w-[400px]">
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Date</TableHead>
-                          <TableHead>Destinataire</TableHead>
+                          <TableHead>Wagon</TableHead>
                           <TableHead className="text-right">Quantité</TableHead>
+                          <TableHead>Date</TableHead>
                           <TableHead>Utilisateur</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {opsForTrip.map((op) => (
                           <TableRow key={op.id}>
-                            <TableCell className="whitespace-nowrap">{op.date}</TableCell>
-                            <TableCell>{op.destinataire || '—'}</TableCell>
+                            <TableCell className="font-mono text-xs">{op.numeroWagon || '—'}</TableCell>
                             <TableCell className="text-right font-semibold tabular-nums">
                               {op.quantite.toLocaleString('fr-FR')}
                             </TableCell>
+                            <TableCell className="whitespace-nowrap">{op.date}</TableCell>
                             <TableCell className="text-xs text-muted-foreground">
                               {op.utilisateur || '—'}
                             </TableCell>
