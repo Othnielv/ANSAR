@@ -21,7 +21,7 @@ export interface CaisseTransaction {
   compteBanqueId?: string;
   bankTransactionId?: string;
   exclutRevenu?: boolean;
-  /** Tiers client métier (versement / encaissement, ou attribution d’une sortie). */
+  /** Tiers client métier (versement / encaissement, ou attribution d'une sortie). */
   clientTierId?: string;
   /** Mode de paiement (Espèces, MTN, Virement direct…). */
   modePaiement?: string;
@@ -33,7 +33,7 @@ function parseNum(val: unknown): number {
   return 0;
 }
 
-/** True si le front doit persister la caisse via l’API (backend → Supabase). */
+/** True si le front doit persister la caisse via l'API (backend → Supabase). */
 export function isRemoteCaisse(): boolean {
   return Boolean(import.meta.env.VITE_API_URL?.trim());
 }
@@ -68,7 +68,13 @@ export function normalizeCaisseTx(r: Record<string, unknown>): CaisseTransaction
   };
 }
 
-/** Recharge le cache depuis l’API (à appeler au démarrage et après chaque mutation). */
+/** True si cette transaction caisse est un miroir d'une opération diverse (évite le double comptage client). */
+export function isCaisseTxMirrorOfOd(t: Pick<CaisseTransaction, 'reference'>): boolean {
+  const ref = t.reference ?? '';
+  return ref.startsWith('od-linked:') || ref.startsWith('depense-od:');
+}
+
+/** Recharge le cache depuis l'API (à appeler au démarrage et après chaque mutation). */
 export async function refreshCaisseFromApi(): Promise<void> {
   if (!isRemoteCaisse()) return;
   const [cfg, txs] = await Promise.all([caisseApi.getConfig(), caisseApi.getTransactions()]);
@@ -158,7 +164,7 @@ export async function persistCaisseSoldeInitial(value: number): Promise<void> {
   }
 }
 
-/** Entrée de financement : augmente la caisse sans compter comme encaissement d’activité (tableau de bord). */
+/** Entrée de financement : augmente la caisse sans compter comme encaissement d'activité (tableau de bord). */
 export function isFinancementEntree(t: CaisseTransaction): boolean {
   return t.type === 'entree' && t.exclutRevenu === true;
 }
@@ -322,7 +328,7 @@ export async function removeCaisseLienDepense(expenseId: string): Promise<void> 
   }
 }
 
-/** Création / mise à jour d’une ligne (mode API ou local). */
+/** Création / mise à jour d'une ligne (mode API ou local). */
 export async function saveCaisseTransactionRemote(tx: CaisseTransaction, isNew: boolean): Promise<void> {
   const txs = getCaisseTransactions();
   const soldeInitial = getCaisseSoldeInitialSync();

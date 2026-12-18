@@ -32,6 +32,7 @@ import { ClientOperationsPanels } from '@/components/clients/ClientOperationsPan
 import { loadCreditsList } from '@/lib/load-credits-list';
 import {
   getCaisseTransactions,
+  isCaisseTxMirrorOfOd,
   isRemoteCaisse,
   refreshCaisseFromApi,
 } from '@/lib/caisse-local';
@@ -163,11 +164,13 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      const caisse = getCaisseTransactions().map((t) => ({
-        type: t.type,
-        montant: t.montant,
-        clientTierId: t.clientTierId,
-      }));
+      const caisse = getCaisseTransactions()
+        .filter((t) => !isCaisseTxMirrorOfOd(t))
+        .map((t) => ({
+          type: t.type,
+          montant: t.montant,
+          clientTierId: t.clientTierId,
+        }));
       const od = getOperationsDiverses().map((o) => ({
         type: o.type,
         montant: o.montant,
@@ -708,6 +711,9 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       type: o.type,
       montant: o.montant,
       clientTierId: o.clientTierId,
+      date: o.date,
+      partie: o.partie,
+      description: o.description,
     }));
     return {
       clients,
@@ -743,6 +749,9 @@ export default function ThirdParties({ scope = 'all' }: { scope?: ThirdPartiesSc
       type: o.type,
       montant: o.montant,
       clientTierId: o.clientTierId,
+      date: o.date,
+      partie: o.partie,
+      description: o.description,
     }));
     const slug =
       client.nom

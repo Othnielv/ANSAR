@@ -84,7 +84,7 @@ import {
 } from '@/lib/client-initial-balance';
 import { linkDriverTruckSelection } from '@/lib/driver-truck-link';
 import { truckMissionLabel } from '@/lib/trip-mission-context';
-import { getCaisseTransactions, isRemoteCaisse, refreshCaisseFromApi } from '@/lib/caisse-local';
+import { getCaisseTransactions, isCaisseTxMirrorOfOd, isRemoteCaisse, refreshCaisseFromApi } from '@/lib/caisse-local';
 import { getOperationsDiverses, refreshOdFromApi } from '@/lib/operations-diverses';
 
 function formatFcfa(n: number): string {
@@ -179,7 +179,7 @@ export function ClientOperationsPanels({
     let cancelled = false;
     const load = () => {
       const caisseTxs = getCaisseTransactions()
-        .filter((t) => t.clientTierId === clientId)
+        .filter((t) => t.clientTierId === clientId && !isCaisseTxMirrorOfOd(t))
         .map((t): ClientMovement => ({
           id: t.id,
           source: 'caisse',

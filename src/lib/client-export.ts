@@ -22,7 +22,7 @@ import {
   type ExportTotal,
 } from '@/lib/export-utils';
 import { parseDateMs, stableSort } from '@/lib/list-sort';
-import type { CaisseTransaction } from '@/lib/caisse-local';
+import { isCaisseTxMirrorOfOd, type CaisseTransaction } from '@/lib/caisse-local';
 
 function formatFcfaPlain(n: number): string {
   return `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
@@ -65,6 +65,9 @@ export type ClientsExportContext = {
     type: 'entree' | 'sortie';
     montant: number;
     clientTierId?: string;
+    date?: string;
+    partie?: string;
+    description?: string;
   }>;
   filtersDescription?: string;
   fileNamePrefix?: string;
@@ -82,7 +85,7 @@ function caisseTxForExportClient(
 ): CaisseTransaction[] {
   if (isWalkInExportClient(client)) return [];
   const txs = ctx.caisseTransactions ?? [];
-  return txs.filter((t) => t.clientTierId === client.id);
+  return txs.filter((t) => t.clientTierId === client.id && !isCaisseTxMirrorOfOd(t));
 }
 
 export const WALK_IN_EXPORT_CLIENT_ID = '__client_comptoir__';
@@ -324,7 +327,7 @@ function buildClientLedgerRows(
     });
   });
 
-  // Versements de caisse rattachés au client mais non liés à une facture (déjà comptée ci-dessus).
+  // Versements de caisse rattachés au client mais non liés à une facture ni miroir OD.
   caisseTxForExportClient(client, ctx)
     .filter((t) => !isCaisseTxLieeFacture(t))
     .forEach((t) => {
@@ -345,6 +348,30 @@ function buildClientLedgerRows(
         sortKey: t.date,
       });
     });
+
+  // Opérations diverses rattachées au client (versements non-espèces, dépenses OD, etc.).
+  if (!isWalkInExportClient(client)) {
+    (ctx.operationsDiverses ?? [])
+      .filter((o) => o.clientTierId === client.id)
+      .forEach((o) => {
+        const montant = Math.round(o.montant);
+        if (montant <= 0) return;
+        const isEntree = o.type === 'entree';
+        entries.push({
+          date: o.date || '—',
+          qtes: '',
+          qltes: isEntree
+            ? `Versement OD${o.partie ? ` (${o.partie})` : ''}`
+            : `Sortie OD${o.partie ? ` (${o.partie})` : ''}`,
+          atc: '',
+          camion: '',
+          prixUnitaire: '',
+          debit: isEntree ? 0 : montant,
+          credit: isEntree ? montant : 0,
+          sortKey: o.date || '9999-12-31',
+        });
+      });
+  }
 
   let solde = 0;
   const sorted = stableSort(
@@ -392,11 +419,13 @@ function buildClientDetailBlocks(
   );
 
   const movementsForClient = [
-    ...(ctx.caisseTransactions ?? []).map((t) => ({
-      type: t.type,
-      montant: t.montant,
-      clientTierId: t.clientTierId,
-    })),
+    ...(ctx.caisseTransactions ?? [])
+      .filter((t) => !isCaisseTxMirrorOfOd(t))
+      .map((t) => ({
+        type: t.type,
+        montant: t.montant,
+        clientTierId: t.clientTierId,
+      })),
     ...(ctx.operationsDiverses ?? []).map((o) => ({
       type: o.type,
       montant: o.montant,
@@ -530,11 +559,13 @@ function summaryColumns(ctx: ClientsExportContext) {
       header: 'Versements client (FCFA)',
       value: (c: ThirdParty) => {
         const movs = [
-          ...(ctx.caisseTransactions ?? []).map((t) => ({
-            type: t.type,
-            montant: t.montant,
-            clientTierId: t.clientTierId,
-          })),
+          ...(ctx.caisseTransactions ?? [])
+            .filter((t) => !isCaisseTxMirrorOfOd(t))
+            .map((t) => ({
+              type: t.type,
+              montant: t.montant,
+              clientTierId: t.clientTierId,
+            })),
           ...(ctx.operationsDiverses ?? []).map((o) => ({
             type: o.type,
             montant: o.montant,
@@ -554,11 +585,13 @@ function summaryColumns(ctx: ClientsExportContext) {
       header: 'Solde net (FCFA)',
       value: (c: ThirdParty) => {
         const movs = [
-          ...(ctx.caisseTransactions ?? []).map((t) => ({
-            type: t.type,
-            montant: t.montant,
-            clientTierId: t.clientTierId,
-          })),
+          ...(ctx.caisseTransactions ?? [])
+            .filter((t) => !isCaisseTxMirrorOfOd(t))
+            .map((t) => ({
+              type: t.type,
+              montant: t.montant,
+              clientTierId: t.clientTierId,
+            })),
           ...(ctx.operationsDiverses ?? []).map((o) => ({
             type: o.type,
             montant: o.montant,
